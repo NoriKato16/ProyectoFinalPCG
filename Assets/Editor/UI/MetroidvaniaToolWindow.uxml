@@ -1,0 +1,47 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="root" class="root">
+
+        <ui:VisualElement name="toolbar" class="toolbar">
+            <uie:ObjectField name="tileset-field" label="TileSet" class="toolbar-field tileset-field" />
+            <ui:IntegerField name="width-field" label="Ancho" value="40" class="toolbar-field size-field" />
+            <ui:IntegerField name="height-field" label="Alto" value="24" class="toolbar-field size-field" />
+            <ui:Button name="new-map-button" text="Nuevo mapa" class="toolbar-button" />
+            <ui:Button name="save-button" text="Guardar" class="toolbar-button toolbar-button--primary" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="body" class="body">
+
+            <ui:ScrollView name="grid-scroll" mode="VerticalAndHorizontal" class="grid-area">
+                <ui:VisualElement name="grid" class="grid">
+                    <ui:Label name="grid-placeholder" text="La grilla del mapa aparece aca." class="hint" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+            <ui:VisualElement name="tools-panel" class="tools-panel">
+                <ui:Label text="Cuadro de herramientas" class="panel-title" />
+
+                <ui:VisualElement name="mode-toggle" class="mode-toggle">
+                    <ui:Button name="mode-normal" text="Normal" class="mode-button mode-button--active" />
+                    <ui:Button name="mode-assisted" text="Asistido" class="mode-button" />
+                </ui:VisualElement>
+
+                <ui:Button name="load-tiles-button" text="Cargar Tiles" class="tool-button" />
+                <ui:Button name="identify-tiles-button" text="Identificar Tiles" class="tool-button" />
+                <ui:Button name="design-button" text="Disenar" class="tool-button" />
+                <ui:Button name="build-button" text="Construir" class="tool-button" />
+                <ui:Button name="view-scene-button" text="Ver en escena" class="tool-button" />
+
+                <ui:VisualElement name="context-panel" class="context-panel">
+                    <ui:Label text="Las opciones de la herramienta elegida aparecen aca." class="hint" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+
+        <ui:VisualElement name="statusbar" class="statusbar">
+            <ui:Label name="status-label" text="Listo." class="status-label" />
+            <ui:Label name="cell-label" text="Celda: -" class="status-label status-label--right" />
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

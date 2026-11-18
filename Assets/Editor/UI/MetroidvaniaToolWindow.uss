@@ -1,0 +1,191 @@
+/* Paleta tomada de la referencia (Level Building Sidekick) */
+:root {
+    --bg-canvas: #161A1E;
+    --bg-sidebar: #15181C;
+    --bg-panel: #282C34;
+    --bg-statusbar: #24272F;
+    --bg-button: #555A64;
+    --bg-button-hover: #666C78;
+    --accent: #367BF5;
+    --danger: #D3675E;
+    --success: #A3CE65;
+    --text: #E6E8EB;
+    --text-dim: #9AA0AA;
+
+    /* Tiles de prototipo */
+    --tile-hierba: #5CAE4B;
+    --tile-roca: #8A5A3B;
+    --tile-cielo: #4A90D9;
+    --tile-caverna: #4A2E1C;
+    --tile-agua: #9BD6F0;
+}
+
+.root {
+    flex-grow: 1;
+    background-color: var(--bg-canvas);
+}
+
+/* Barra superior */
+.toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 10px;
+    background-color: var(--bg-panel);
+}
+
+.toolbar-field {
+    margin: 0 8px 0 0;
+}
+
+.toolbar-field .unity-base-field__label {
+    min-width: 0;
+    margin-right: 6px;
+    color: var(--text-dim);
+}
+
+.tileset-field {
+    width: 240px;
+}
+
+.size-field {
+    width: 110px;
+}
+
+.toolbar-button {
+    margin: 0 8px 0 0;
+    padding: 3px 12px;
+    color: var(--text);
+    background-color: var(--bg-button);
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.toolbar-button:hover {
+    background-color: var(--bg-button-hover);
+}
+
+.toolbar-button--primary {
+    background-color: var(--accent);
+}
+
+.toolbar-button--primary:hover {
+    background-color: var(--accent);
+}
+
+/* Cuerpo */
+.body {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.grid-area {
+    flex-grow: 1;
+    background-color: var(--bg-canvas);
+}
+
+.grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 12px;
+}
+
+.hint {
+    color: var(--text-dim);
+    white-space: normal;
+}
+
+/* Panel de herramientas */
+.tools-panel {
+    width: 240px;
+    flex-shrink: 0;
+    padding: 12px;
+    background-color: var(--bg-panel);
+}
+
+.panel-title {
+    margin-bottom: 10px;
+    color: var(--text);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.mode-toggle {
+    flex-direction: row;
+    margin-bottom: 10px;
+}
+
+.mode-button {
+    flex-grow: 1;
+    margin: 0;
+    padding: 5px 0;
+    color: var(--text-dim);
+    background-color: var(--bg-sidebar);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.mode-button:hover {
+    background-color: var(--bg-button);
+}
+
+.mode-button--active {
+    color: var(--text);
+    background-color: var(--accent);
+}
+
+.mode-button--active:hover {
+    background-color: var(--accent);
+}
+
+.tool-button {
+    margin: 0 0 6px 0;
+    padding: 6px 0;
+    color: var(--text);
+    background-color: var(--bg-button);
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.tool-button:hover {
+    background-color: var(--bg-button-hover);
+}
+
+.context-panel {
+    flex-grow: 1;
+    margin-top: 6px;
+    padding: 10px;
+    background-color: var(--bg-sidebar);
+    border-radius: 3px;
+}
+
+/* Barra de estado */
+.statusbar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    height: 24px;
+    padding: 0 10px;
+    background-color: var(--bg-statusbar);
+}
+
+.status-label {
+    color: var(--text-dim);
+}
+
+.status-label--error {
+    color: var(--danger);
+}
+
+.status-label--ok {
+    color: var(--success);
+}
+
+/* Colores de tile, para la grilla */
+.tile--hierba { background-color: var(--tile-hierba); }
+.tile--roca { background-color: var(--tile-roca); }
+.tile--cielo { background-color: var(--tile-cielo); }
+.tile--caverna { background-color: var(--tile-caverna); }
+.tile--agua { background-color: var(--tile-agua); }
