@@ -91,7 +91,80 @@ public class WFCRegionGenerator : IRegionGenerator
      */
     public GenerationResult GenerateRegion(MapGrid grid, bool[,] editableMask, TileSet tileSet, int seed)
     {
-        throw new NotImplementedException("TODO 3: GenerateRegion");
+        if (tileSet == null || !tileSet.HasSample)
+        {
+            return new GenerationResult { Success = false, Message = "TileSet sin matriz aprendida" };
+        }
+
+        if (editableMask.GetLength(0) != grid.Width || editableMask.GetLength(1) != grid.Height)
+        {
+            return new GenerationResult { Success = false, Message = "La mascara no coincide con el mapa" };
+        }
+
+        Clear();
+        this.tileSet = tileSet;
+        width = grid.Width;
+        height = grid.Height;
+        editable = editableMask;
+        random = new System.Random(seed);
+        firstObservation = false;
+        Observations = 0;
+        PropagatedArcs = 0;
+        Backtracks = 0;
+        Contradictions = 0;
+
+        if(!InicializarDominios(grid))
+        {
+            return new GenerationResult { Success = false, Message = "Dominio no inicializado" };
+        }
+        BuildPropagator();
+
+        for(int x = 0; x < width; x++)
+        {
+            for(int y = 0; y < height; y++)
+            {
+                EnqueueOutgoing(x,y);
+            }
+        }
+        Phase = PendingArcs > 0 ? WFCPhase.Propagating : WFCPhase.ReadyToObserve;
+        CheckCompletion();
+
+        try
+        {
+            while(!Finished)
+            {
+                Step();
+            }
+        }
+        catch (Exception ex)
+        {
+
+            return new GenerationResult { Success = false, Message = ex.Message };
+        }
+
+        if(Phase == WFCPhase.Completed)
+        {
+            for(int x = 0; x < width; x++)
+            {
+                for(int y = 0; y < height; y++)
+                {
+                    if (editable[x,y])
+                    {
+                        grid.SetTiles(x,y,GetResolvedTile(x,y));
+                    }
+                }
+            }
+        }
+
+        return new GenerationResult
+        {
+            Success = Phase == WFCPhase.Completed,
+            Message = Status,
+            Observations = Observations,
+            Backtracks = Backtracks,
+            Contradictions = Contradictions
+        };
+
     }
 
     // ========================================================
@@ -497,7 +570,7 @@ public class WFCRegionGenerator : IRegionGenerator
             int nx = x + TileSet.Offsets[d].x;
             int ny = y + TileSet.Offsets[d].y;
 
-            if (IsInBounds(nx, ny))
+            if (IsInBounds(nx, ny) && editable[nx, ny])
             {
                 pendingArcs.Enqueue(new WFCArc(x, y, d));
             }
