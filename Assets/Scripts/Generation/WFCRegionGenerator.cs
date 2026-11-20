@@ -115,7 +115,7 @@ public class WFCRegionGenerator : IRegionGenerator
 
         if(!InicializarDominios(grid))
         {
-            return new GenerationResult { Success = false, Message = "Dominio no inicializado" };
+            return new GenerationResult { Success = false, Message = Status };
         }
         BuildPropagator();
 

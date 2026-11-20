@@ -13,11 +13,12 @@
     --text-dim: #9AA0AA;
 
     /* Tiles de prototipo */
-    --tile-hierba: #5CAE4B;
-    --tile-roca: #8A5A3B;
-    --tile-cielo: #4A90D9;
-    --tile-caverna: #4A2E1C;
-    --tile-agua: #9BD6F0;
+    --tile-vacio: #1A1D23;
+    --tile-cielo: #3B6A99;
+    --tile-hierba: #4E8A45;
+    --tile-roca: #76563A;
+    --tile-caverna: #3A281C;
+    --tile-agua: #6FA8C7;
 }
 
 .root {
@@ -86,9 +87,23 @@
 }
 
 .grid {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-self: flex-start;
     padding: 12px;
+}
+
+.grid-row {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.cell {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(0, 0, 0, 0.35);
 }
 
 .hint {
@@ -183,9 +198,93 @@
     color: var(--success);
 }
 
+.hidden {
+    display: none;
+}
+
+/* Campos del asistente: etiqueta arriba, control abajo (el panel es angosto) */
+.assist-field {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0 0 8px 0;
+}
+
+.assist-field > .unity-base-field__label {
+    min-width: 0;
+    margin: 0 0 2px 0;
+    color: var(--text-dim);
+}
+
+.generate-button {
+    margin: 0;
+    padding: 7px 0;
+    color: var(--text);
+    background-color: var(--accent);
+    border-width: 0;
+    border-radius: 3px;
+    -unity-font-style: bold;
+}
+
+.generate-button:hover {
+    background-color: #5290F7;
+}
+
+/* Propuesta pendiente del asistente */
+.proposal-actions {
+    margin-top: 12px;
+}
+
+.accept-button, .reject-button {
+    margin: 6px 0 0 0;
+    padding: 6px 0;
+    border-width: 0;
+    border-radius: 3px;
+    -unity-font-style: bold;
+}
+
+.accept-button {
+    color: #101418;
+    background-color: var(--success);
+}
+
+.reject-button {
+    color: #101418;
+    background-color: var(--danger);
+}
+
+/* Celdas que el asistente propuso (estaban vacias) */
+.cell.cell--proposed {
+    border-width: 1px;
+    border-color: var(--accent);
+}
+
+/* Paleta de pincel */
+.palette-button {
+    margin: 0 0 4px 0;
+    padding: 5px 0;
+    color: #FFFFFF;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    -unity-font-style: bold;
+}
+
+.palette-button--selected {
+    border-color: #FFFFFF;
+}
+
+.palette-button.tile--vacio, .palette-button.tile--vacio:hover { background-color: var(--tile-vacio); color: var(--text-dim); }
+.palette-button.tile--hierba, .palette-button.tile--hierba:hover { background-color: var(--tile-hierba); }
+.palette-button.tile--roca, .palette-button.tile--roca:hover { background-color: var(--tile-roca); }
+.palette-button.tile--cielo, .palette-button.tile--cielo:hover { background-color: var(--tile-cielo); }
+.palette-button.tile--caverna, .palette-button.tile--caverna:hover { background-color: var(--tile-caverna); }
+.palette-button.tile--agua, .palette-button.tile--agua:hover { background-color: var(--tile-agua); color: #101418; }
+
 /* Colores de tile, para la grilla */
 .tile--hierba { background-color: var(--tile-hierba); }
 .tile--roca { background-color: var(--tile-roca); }
+.tile--vacio { background-color: var(--tile-vacio); }
+.cell.tile--vacio { border-color: rgba(255, 255, 255, 0.08); }
 .tile--cielo { background-color: var(--tile-cielo); }
 .tile--caverna { background-color: var(--tile-caverna); }
 .tile--agua { background-color: var(--tile-agua); }

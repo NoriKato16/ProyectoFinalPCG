@@ -46,18 +46,42 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
         [SerializeField]
         private List<WFCTile> tiles = new List<WFCTile>
         {
-            new WFCTile { id = "P" },
+            // El orden define el indice de cada tile y debe coincidir con la paleta de la ventana:
+            // 0 = Cielo, 1 = Hierba, 2 = Roca, 3 = Caverna, 4 = Agua.
+            new WFCTile { id = "C" },
+            new WFCTile { id = "H" },
             new WFCTile { id = "R" },
-            new WFCTile { id = "A" },
-            new WFCTile { id = "B" }
+            new WFCTile { id = "V" },
+            new WFCTile { id = "A" }
         };
         [SerializeField] private TextAsset matrizEntrenamiento;
 
         private void OnEnable()
         {
-            if (matrizEntrenamiento != null)
+            Aprender();
+        }
+
+        // Se llama al cambiar algo en el Inspector (ej. arrastrar otra matriz) para reaprender al instante.
+        private void OnValidate()
+        {
+            Aprender();
+        }
+
+        // Una matriz invalida no debe lanzar excepciones en cada recarga del editor: se avisa y se sigue.
+        private void Aprender()
+        {
+            if (matrizEntrenamiento == null)
+            {
+                return;
+            }
+
+            try
             {
                 Learn(matrizEntrenamiento.text);
+            }
+            catch (FormatException ex)
+            {
+                Debug.LogWarning("TileSet '" + name + "': " + ex.Message);
             }
         }
 

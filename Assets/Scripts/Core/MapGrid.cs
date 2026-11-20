@@ -4,6 +4,7 @@ public class MapGrid
 {
     public int Width;
     public int Height;
+    public const int Vacio = -1;
     private int[] tiles;
     private bool[] locked;
 
@@ -13,6 +14,11 @@ public class MapGrid
         Height = height;
         tiles = new int[width * height];
         locked = new bool[width * height];
+
+        for(int i = 0; i < tiles.Length;i++)
+        {
+            tiles[i] = Vacio;
+        }
     }
 
     private int Indice(int x, int y)

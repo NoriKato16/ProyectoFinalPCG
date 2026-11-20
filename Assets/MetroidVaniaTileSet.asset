@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 639884333f3d05b42a4b3f32f172a12b, type: 3}
+  m_Name: MetroidVaniaTileSet
+  m_EditorClassIdentifier: Assembly-CSharp::Laboratorios.Lab10.WaveFunctionCollapse.TileSet
+  id: Terreno
+  tiles:
+  - id: C
+    prefab: {fileID: 0}
+    available: 1
+  - id: H
+    prefab: {fileID: 0}
+    available: 1
+  - id: R
+    prefab: {fileID: 0}
+    available: 1
+  - id: V
+    prefab: {fileID: 0}
+    available: 1
+  - id: A
+    prefab: {fileID: 0}
+    available: 1
+  matrizEntrenamiento: {fileID: 4900000, guid: 6d39648b3e391f440ab308c0ba85bcf6, type: 3}

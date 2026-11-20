@@ -9,10 +9,22 @@ public class MapGridComponent : MonoBehaviour
     [SerializeField] private int[] tilesGuardados;
     [SerializeField] private bool[] lockedGuardados;
     public TileSet TileSetActivo => tileSetActivo;
-    public MapGrid Grid => mapGrid;
     private MapGrid mapGrid;
 
-    private void Awake()
+    public MapGrid Grid
+    {
+        get 
+        {
+           if(mapGrid == null)
+            {
+                LoadSaveGrid();
+            }
+
+           return mapGrid;
+        }
+    }
+
+    private void LoadSaveGrid()
     {
         mapGrid = new MapGrid(width, height);
         int limite = width * height;
@@ -26,9 +38,27 @@ public class MapGridComponent : MonoBehaviour
                 int y = i / width;
 
                 mapGrid.SetTiles(x, y, tilesGuardados[i]);
-                mapGrid.Blocked(x,y, lockedGuardados[i]);
+                mapGrid.Blocked(x, y, lockedGuardados[i]);
             }
         }
+    }
+    public void AsignarTileSet(TileSet nuevo)
+    {
+        tileSetActivo = nuevo;
+    }
+
+    // Descarta el mapa en memoria y lo reconstruye desde el respaldo serializado (lo usa Ctrl+Z).
+    public void Recargar()
+    {
+        LoadSaveGrid();
+    }
+
+    public void Inicializar(int newWidth, int newHeight)
+    {
+        width = newWidth;
+        height = newHeight;
+        mapGrid = new MapGrid(newWidth, newHeight);
+        SincronizarAntes();
     }
 
     public void SincronizarAntes()
@@ -48,8 +78,8 @@ public class MapGridComponent : MonoBehaviour
             int x = i % width;
             int y = i / width;
 
-            tilesGuardados[i] = mapGrid.GetTiles(x, y);
-            lockedGuardados[i] = mapGrid.IsBlocked(x,y);
+            tilesGuardados[i] = Grid.GetTiles(x, y);
+            lockedGuardados[i] = Grid.IsBlocked(x,y);
         }
     }
 }
