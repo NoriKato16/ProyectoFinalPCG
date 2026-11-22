@@ -207,7 +207,9 @@ public class WFCRegionGenerator : IRegionGenerator
 
                     if(tileFijo < 0 || tileFijo >= tileSet.Tiles.Count )
                     {
-                        Status = "Tile invalido";
+                        Status = tileFijo == MapGrid.Vacio
+                            ? "Hay una celda vacía fuera de la región a generar, en (" + i + ", " + j + ")."
+                            : "Tile inválido (" + tileFijo + ") en (" + i + ", " + j + ").";
                         return false;
                     }
 

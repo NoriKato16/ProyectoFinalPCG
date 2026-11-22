@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using Laboratorios.Lab10.WaveFunctionCollapse;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -9,14 +10,16 @@ using UnityEngine.UIElements;
 public class MetroidvaniaToolWindow : EditorWindow
 {
     private const string UiFolder = "Assets/Editor/UI/";
+    private static readonly string[] PanelNames = { "normal-panel", "assisted-panel", "tiles-panel" };
 
-    // Cielo = 0, hierba = 1, roca = 2, caverna = 3, agua = 4. MapGrid.Vacio (-1) = sin pintar.
-    private static readonly string[] TileClasses = { "cielo", "hierba", "roca", "caverna", "agua" };
+    // Color de un tile que existe en el mapa pero no en el TileSet actual (señal de "tile sin definir").
+    private static readonly Color UndefinedTileColor = new Color(0.75f, 0.2f, 0.75f);
 
     [SerializeField] private MapGridComponent target;
     private VisualElement gridElement;
 
-    private int selectedTile = 1;
+    private readonly List<Button> paletteButtons = new List<Button>();
+    private int selectedTile = 0;
     private bool painting;
     private int strokeUndoGroup;
 
@@ -36,6 +39,18 @@ public class MetroidvaniaToolWindow : EditorWindow
     private void OnDisable()
     {
         Undo.undoRedoPerformed -= OnUndoRedo;
+    }
+
+    // Al volver a la ventana (por ejemplo tras editar el TileSet en el Inspector) se redibuja con los datos actuales.
+    private void OnFocus()
+    {
+        if (gridElement == null)
+        {
+            return;
+        }
+
+        RebuildPalette();
+        RefreshGrid();
     }
 
     private void CreateGUI()
@@ -68,40 +83,106 @@ public class MetroidvaniaToolWindow : EditorWindow
         }
         tileSetField.RegisterValueChangedCallback(evt => OnTileSetChanged(evt.newValue as TileSet));
 
+        RebuildPalette();
         RefreshGrid();
 
         rootVisualElement.Q<Button>("new-map-button").clicked += NewMap;
         rootVisualElement.Q<Button>("save-button").clicked += SaveMap;
         rootVisualElement.Q<Button>("generate-button").clicked += GenerateMap;
+        rootVisualElement.Q<Button>("palette-erase").clicked += () => SelectTile(MapGrid.Vacio);
+
+        rootVisualElement.Q<Button>("load-tiles-button").clicked += LoadTrainingMatrix;
+        rootVisualElement.Q<Button>("load-matrix-button").clicked += LoadTrainingMatrix;
+        rootVisualElement.Q<Button>("identify-tiles-button").clicked += ShowTilesPanel;
+
+        foreach (var nombre in new[] { "design-button", "build-button", "view-scene-button" })
+        {
+            rootVisualElement.Q<Button>(nombre).clicked += () => SetStatus("Esta función todavía no está disponible.");
+        }
 
         var vecindarioField = rootVisualElement.Q<DropdownField>("neighborhood-field");
         vecindarioField.choices = new List<string> { "Cardinal (4)", "Moore (8)" };
         vecindarioField.index = 0;
 
-        rootVisualElement.Q<Button>("mode-normal").clicked += () => SetMode(false);
-        rootVisualElement.Q<Button>("mode-assisted").clicked += () => SetMode(true);
-        SetMode(false);
-
-        for (int i = 0; i < TileClasses.Length; i++)
-        {
-            int tile = i;
-            rootVisualElement.Q<Button>("palette-" + tile).clicked += () => SelectTile(tile);
-        }
-        rootVisualElement.Q<Button>("palette-erase").clicked += () => SelectTile(MapGrid.Vacio);
-        SelectTile(1);
+        rootVisualElement.Q<Button>("mode-normal").clicked += () => ShowPanel("normal-panel");
+        rootVisualElement.Q<Button>("mode-assisted").clicked += () => ShowPanel("assisted-panel");
+        ShowPanel("normal-panel");
 
         gridElement.RegisterCallback<PointerDownEvent>(OnGridPointerDown);
         gridElement.RegisterCallback<PointerMoveEvent>(OnGridPointerMove);
     }
 
-    // Traduce un tile a su clase de color del USS. Cualquier valor fuera de rango se muestra como vacío.
-    private static string ClaseDeTile(int tile)
+    // El TileSet que manda es el del campo de la barra; si está vacío se usa el guardado en el mapa.
+    private TileSet CurrentTileSet()
     {
-        if (tile < 0 || tile >= TileClasses.Length)
+        var campo = rootVisualElement.Q<ObjectField>("tileset-field");
+        var delCampo = campo != null ? campo.value as TileSet : null;
+
+        if (delCampo != null)
         {
-            return "tile--vacio";
+            return delCampo;
         }
-        return "tile--" + TileClasses[tile];
+
+        return target != null ? target.TileSetActivo : null;
+    }
+
+    // Un boton por cada tile del TileSet: nombre y color salen de los datos, no del codigo.
+    private void RebuildPalette()
+    {
+        var palette = rootVisualElement.Q<VisualElement>("palette");
+        palette.Clear();
+        paletteButtons.Clear();
+
+        var tileSet = CurrentTileSet();
+
+        if (tileSet == null)
+        {
+            var aviso = new Label("Asigná un TileSet para ver sus tiles.");
+            aviso.AddToClassList("hint");
+            palette.Add(aviso);
+        }
+        else
+        {
+            for (int i = 0; i < tileSet.Tiles.Count; i++)
+            {
+                int tile = i;
+                var definicion = tileSet.Tiles[i];
+
+                var boton = new Button(() => SelectTile(tile));
+                boton.text = string.IsNullOrEmpty(definicion.nombre) ? definicion.id : definicion.nombre;
+                boton.AddToClassList("palette-button");
+                boton.style.backgroundColor = definicion.color;
+                boton.style.color = TextColorFor(definicion.color);
+
+                palette.Add(boton);
+                paletteButtons.Add(boton);
+            }
+        }
+
+        bool seleccionValida = selectedTile == MapGrid.Vacio || (selectedTile >= 0 && selectedTile < paletteButtons.Count);
+        SelectTile(seleccionValida ? selectedTile : (paletteButtons.Count > 0 ? 0 : MapGrid.Vacio));
+    }
+
+    // Texto claro u oscuro segun la luminosidad del fondo, para que siempre se lea.
+    private static Color TextColorFor(Color fondo)
+    {
+        float luminancia = 0.299f * fondo.r + 0.587f * fondo.g + 0.114f * fondo.b;
+        return luminancia > 0.55f ? new Color(0.06f, 0.08f, 0.10f) : Color.white;
+    }
+
+    // Colorea una celda: vacio (-1) usa el estilo del USS; un tile usa el color de su definicion.
+    private static void ApplyTileStyle(VisualElement celda, int tile, TileSet tileSet)
+    {
+        celda.EnableInClassList("tile--vacio", tile < 0);
+
+        if (tile < 0)
+        {
+            celda.style.backgroundColor = StyleKeyword.Null;
+            return;
+        }
+
+        bool definido = tileSet != null && tile < tileSet.Tiles.Count;
+        celda.style.backgroundColor = definido ? tileSet.Tiles[tile].color : UndefinedTileColor;
     }
 
     private void RefreshGrid()
@@ -116,7 +197,9 @@ public class MetroidvaniaToolWindow : EditorWindow
             return;
         }
 
+        var tileSet = CurrentTileSet();
         var grid = target.Grid;
+
         for (int y = grid.Height - 1; y >= 0; y--)
         {
             var fila = new VisualElement();
@@ -126,7 +209,7 @@ public class MetroidvaniaToolWindow : EditorWindow
             {
                 var celda = new VisualElement();
                 celda.AddToClassList("cell");
-                celda.AddToClassList(ClaseDeTile(grid.GetTiles(x, y)));
+                ApplyTileStyle(celda, grid.GetTiles(x, y), tileSet);
                 celda.userData = new Vector2Int(x, y);
                 fila.Add(celda);
             }
@@ -165,14 +248,15 @@ public class MetroidvaniaToolWindow : EditorWindow
     // Recuerda el TileSet elegido dentro del mapa de la escena, para que sobreviva al cerrar Unity.
     private void OnTileSetChanged(TileSet tileSet)
     {
-        if (target == null)
+        if (target != null)
         {
-            return;
+            Undo.RecordObject(target, "Asignar TileSet");
+            target.AsignarTileSet(tileSet);
+            EditorUtility.SetDirty(target);
         }
 
-        Undo.RecordObject(target, "Asignar TileSet");
-        target.AsignarTileSet(tileSet);
-        EditorUtility.SetDirty(target);
+        RebuildPalette();
+        RefreshGrid();
     }
 
     // El asistente rellena las celdas VACIAS; lo ya pintado queda como contexto fijo.
@@ -184,7 +268,7 @@ public class MetroidvaniaToolWindow : EditorWindow
             return;
         }
 
-        var tileSet = rootVisualElement.Q<ObjectField>("tileset-field").value as TileSet;
+        var tileSet = CurrentTileSet();
         if (tileSet == null)
         {
             SetStatus("Asigna un TileSet en la barra superior.", true);
@@ -253,16 +337,96 @@ public class MetroidvaniaToolWindow : EditorWindow
         status.EnableInClassList("status-label--error", esError);
     }
 
-    // Alterna entre el panel del diseñador (pincel) y el del asistente (parámetros y Generar).
-    private void SetMode(bool asistido)
+    // Muestra uno de los paneles del recuadro inferior (pincel, asistente o tiles) y marca la pestaña activa.
+    private void ShowPanel(string panelName)
     {
-        rootVisualElement.Q<VisualElement>("normal-panel").EnableInClassList("hidden", asistido);
-        rootVisualElement.Q<VisualElement>("assisted-panel").EnableInClassList("hidden", !asistido);
-        rootVisualElement.Q<Button>("mode-normal").EnableInClassList("mode-button--active", !asistido);
-        rootVisualElement.Q<Button>("mode-assisted").EnableInClassList("mode-button--active", asistido);
+        foreach (var nombre in PanelNames)
+        {
+            rootVisualElement.Q<VisualElement>(nombre).EnableInClassList("hidden", nombre != panelName);
+        }
+
+        rootVisualElement.Q<Button>("mode-normal").EnableInClassList("mode-button--active", panelName == "normal-panel");
+        rootVisualElement.Q<Button>("mode-assisted").EnableInClassList("mode-button--active", panelName == "assisted-panel");
     }
 
-    // Copia el mapa al respaldo serializado y guarda las escenas abiertas en disco.
+    // "Identificar Tiles": muestra el Inspector del TileSet dentro de la ventana para editar nombre, color, prefab y si es transitable.
+    private void ShowTilesPanel()
+    {
+        var contenedor = rootVisualElement.Q<VisualElement>("tiles-inspector");
+        contenedor.Clear();
+
+        var tileSet = CurrentTileSet();
+
+        if (tileSet == null)
+        {
+            var aviso = new Label("Asigná un TileSet en la barra superior para editar sus tiles.");
+            aviso.AddToClassList("hint");
+            contenedor.Add(aviso);
+        }
+        else
+        {
+            contenedor.Add(new InspectorElement(tileSet));
+            contenedor.TrackSerializedObjectValue(new SerializedObject(tileSet), _ =>
+            {
+                RebuildPalette();
+                RefreshGrid();
+            });
+        }
+
+        ShowPanel("tiles-panel");
+    }
+
+    // "Cargar Tiles": elige un .txt/.csv, comprueba que sea valido para este TileSet y lo asigna como matriz de entrenamiento.
+    private void LoadTrainingMatrix()
+    {
+        var tileSet = CurrentTileSet();
+
+        if (tileSet == null)
+        {
+            SetStatus("Asigná un TileSet en la barra superior antes de cargar una matriz.", true);
+            return;
+        }
+
+        string origen = EditorUtility.OpenFilePanel("Matriz de entrenamiento", "", "txt,csv");
+        if (string.IsNullOrEmpty(origen))
+        {
+            return;
+        }
+
+        try
+        {
+            tileSet.Learn(File.ReadAllText(origen));
+        }
+        catch (System.FormatException ex)
+        {
+            SetStatus("Matriz inválida: " + ex.Message, true);
+            return;
+        }
+
+        string raizAssets = Application.dataPath;
+        string destino;
+
+        if (origen.StartsWith(raizAssets))
+        {
+            destino = "Assets" + origen.Substring(raizAssets.Length);
+        }
+        else
+        {
+            Directory.CreateDirectory(Path.Combine(raizAssets, "TrainingData"));
+            destino = "Assets/TrainingData/" + Path.GetFileName(origen);
+            File.Copy(origen, Path.Combine(Directory.GetParent(raizAssets).FullName, destino), true);
+            AssetDatabase.ImportAsset(destino);
+        }
+
+        var serializado = new SerializedObject(tileSet);
+        serializado.FindProperty("matrizEntrenamiento").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(destino);
+        serializado.ApplyModifiedProperties();
+        EditorUtility.SetDirty(tileSet);
+
+        SetStatus("Matriz cargada: " + tileSet.Width + " x " + tileSet.Height + ".");
+    }
+
+    // Copia el mapa al respaldo serializado y guarda las escenas abiertas y los assets modificados en disco.
     private void SaveMap()
     {
         if (target != null)
@@ -271,6 +435,7 @@ public class MetroidvaniaToolWindow : EditorWindow
             EditorUtility.SetDirty(target);
         }
 
+        AssetDatabase.SaveAssets();
         bool guardado = EditorSceneManager.SaveOpenScenes();
         SetStatus(guardado ? "Escena guardada." : "No se pudo guardar la escena.", !guardado);
     }
@@ -279,10 +444,9 @@ public class MetroidvaniaToolWindow : EditorWindow
     {
         selectedTile = tile;
 
-        for (int i = 0; i < TileClasses.Length; i++)
+        for (int i = 0; i < paletteButtons.Count; i++)
         {
-            rootVisualElement.Q<Button>("palette-" + i)
-                .EnableInClassList("palette-button--selected", i == tile);
+            paletteButtons[i].EnableInClassList("palette-button--selected", i == tile);
         }
 
         rootVisualElement.Q<Button>("palette-erase")
@@ -348,8 +512,7 @@ public class MetroidvaniaToolWindow : EditorWindow
         EditorUtility.SetDirty(target);
         Undo.CollapseUndoOperations(strokeUndoGroup);
 
-        celda.RemoveFromClassList(ClaseDeTile(anterior));
-        celda.AddToClassList(ClaseDeTile(selectedTile));
+        ApplyTileStyle(celda, selectedTile, CurrentTileSet());
     }
 
     private void OnUndoRedo()

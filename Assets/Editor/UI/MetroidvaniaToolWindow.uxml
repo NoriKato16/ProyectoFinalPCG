@@ -36,11 +36,7 @@
 
                     <ui:VisualElement name="normal-panel">
                         <ui:Label text="Pincel" class="panel-title" />
-                        <ui:Button name="palette-0" text="Cielo" class="palette-button tile--cielo" />
-                        <ui:Button name="palette-1" text="Hierba" class="palette-button tile--hierba" />
-                        <ui:Button name="palette-2" text="Roca" class="palette-button tile--roca" />
-                        <ui:Button name="palette-3" text="Caverna" class="palette-button tile--caverna" />
-                        <ui:Button name="palette-4" text="Agua" class="palette-button tile--agua" />
+                        <ui:VisualElement name="palette" />
                         <ui:Button name="palette-erase" text="Borrar (vacío)" class="palette-button tile--vacio" />
                     </ui:VisualElement>
 
@@ -56,6 +52,12 @@
                             <ui:Button name="accept-button" text="Aceptar" class="accept-button" />
                             <ui:Button name="reject-button" text="Rechazar" class="reject-button" />
                         </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="tiles-panel" class="hidden">
+                        <ui:Label text="Tiles" class="panel-title" />
+                        <ui:Button name="load-matrix-button" text="Cargar matriz de entrenamiento..." class="tool-button" />
+                        <ui:VisualElement name="tiles-inspector" class="tiles-inspector" />
                     </ui:VisualElement>
 
                 </ui:VisualElement>

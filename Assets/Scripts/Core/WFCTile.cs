@@ -24,7 +24,17 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
     {
         [Tooltip("Un caracter, igual al utilizado en la matriz de entrenamiento.")]
         public string id;
+
+        [Tooltip("Nombre que ve el usuario en la paleta de la herramienta.")]
+        public string nombre;
+
+        [Tooltip("Color del tile en la paleta y en la grilla de la herramienta.")]
+        public Color color = Color.gray;
+
         public GameObject prefab;
         public bool available = true;
+
+        [Tooltip("Si el jugador puede caminar por este tile. Lo usan las heuristicas de conectividad.")]
+        public bool transitable;
     }
 }

@@ -12,13 +12,8 @@
     --text: #E6E8EB;
     --text-dim: #9AA0AA;
 
-    /* Tiles de prototipo */
+    /* Unico tile con color fijo: el vacio. Los demas colores salen del TileSet. */
     --tile-vacio: #1A1D23;
-    --tile-cielo: #3B6A99;
-    --tile-hierba: #4E8A45;
-    --tile-roca: #76563A;
-    --tile-caverna: #3A281C;
-    --tile-agua: #6FA8C7;
 }
 
 .root {
@@ -113,7 +108,7 @@
 
 /* Panel de herramientas */
 .tools-panel {
-    width: 240px;
+    width: 280px;
     flex-shrink: 0;
     padding: 12px;
     background-color: var(--bg-panel);
@@ -273,18 +268,24 @@
     border-color: #FFFFFF;
 }
 
+/* Los botones de tile reciben su color desde el codigo; solo el de borrar es fijo */
 .palette-button.tile--vacio, .palette-button.tile--vacio:hover { background-color: var(--tile-vacio); color: var(--text-dim); }
-.palette-button.tile--hierba, .palette-button.tile--hierba:hover { background-color: var(--tile-hierba); }
-.palette-button.tile--roca, .palette-button.tile--roca:hover { background-color: var(--tile-roca); }
-.palette-button.tile--cielo, .palette-button.tile--cielo:hover { background-color: var(--tile-cielo); }
-.palette-button.tile--caverna, .palette-button.tile--caverna:hover { background-color: var(--tile-caverna); }
-.palette-button.tile--agua, .palette-button.tile--agua:hover { background-color: var(--tile-agua); color: #101418; }
 
-/* Colores de tile, para la grilla */
-.tile--hierba { background-color: var(--tile-hierba); }
-.tile--roca { background-color: var(--tile-roca); }
+/* Celdas sin pintar: lienzo con cuadricula clara */
 .tile--vacio { background-color: var(--tile-vacio); }
 .cell.tile--vacio { border-color: rgba(255, 255, 255, 0.08); }
-.tile--cielo { background-color: var(--tile-cielo); }
-.tile--caverna { background-color: var(--tile-caverna); }
-.tile--agua { background-color: var(--tile-agua); }
+
+/* Panel de tiles: los campos del Inspector con la etiqueta arriba (el panel es angosto) */
+.tiles-inspector {
+    margin-top: 6px;
+}
+
+.tiles-inspector .unity-base-field {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.tiles-inspector .unity-base-field__label {
+    min-width: 0;
+    color: var(--text-dim);
+}
