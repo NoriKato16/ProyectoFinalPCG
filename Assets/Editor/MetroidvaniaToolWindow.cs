@@ -100,9 +100,21 @@ public class MetroidvaniaToolWindow : EditorWindow
             rootVisualElement.Q<Button>(nombre).clicked += () => SetStatus("Esta función todavía no está disponible.");
         }
 
+        var algoritmoField = rootVisualElement.Q<DropdownField>("algorithm-field");
+        algoritmoField.choices = new List<string> { "WFC", "Markov" };
+        algoritmoField.index = 0;
+
         var vecindarioField = rootVisualElement.Q<DropdownField>("neighborhood-field");
         vecindarioField.choices = new List<string> { "Cardinal (4)", "Moore (8)" };
         vecindarioField.index = 0;
+
+        algoritmoField.RegisterValueChangedCallback(evt =>
+        {
+            bool usaWfc = evt.newValue == "WFC";
+            vecindarioField.EnableInClassList("hidden", !usaWfc);
+            rootVisualElement.Q<IntegerField>("backtracks-field").EnableInClassList("hidden", !usaWfc);
+            rootVisualElement.Q<Button>("generate-button").text = "Generar con " + evt.newValue;
+        });
 
         rootVisualElement.Q<Button>("mode-normal").clicked += () => ShowPanel("normal-panel");
         rootVisualElement.Q<Button>("mode-assisted").clicked += () => ShowPanel("assisted-panel");
@@ -303,20 +315,29 @@ public class MetroidvaniaToolWindow : EditorWindow
             return;
         }
 
-        var vecindario = rootVisualElement.Q<DropdownField>("neighborhood-field").index == 1
-            ? WFCNeighborhood.Moore
-            : WFCNeighborhood.Cardinal;
-
         int semilla = rootVisualElement.Q<IntegerField>("seed-field").value;
         if (semilla == 0)
         {
             semilla = System.Environment.TickCount;
         }
 
-        int maxRetrocesos = Mathf.Max(0, rootVisualElement.Q<IntegerField>("backtracks-field").value);
+        string algoritmo = rootVisualElement.Q<DropdownField>("algorithm-field").value;
+        IRegionGenerator generador;
+        if (algoritmo == "Markov")
+        {
+            generador = new MarkovRegionGenerator();
+        }
+        else
+        {
+            var vecindario = rootVisualElement.Q<DropdownField>("neighborhood-field").index == 1
+                ? WFCNeighborhood.Moore
+                : WFCNeighborhood.Cardinal;
+            int maxRetrocesos = Mathf.Max(0, rootVisualElement.Q<IntegerField>("backtracks-field").value);
+            generador = new WFCRegionGenerator(vecindario, maxRetrocesos);
+        }
 
-        Undo.RecordObject(target, "Generar con WFC");
-        var resultado = new WFCRegionGenerator(vecindario, maxRetrocesos).GenerateRegion(grid, mask, tileSet, semilla);
+        Undo.RecordObject(target, "Generar con " + algoritmo);
+        var resultado = generador.GenerateRegion(grid, mask, tileSet, semilla);
 
         if (!resultado.Success)
         {
@@ -327,7 +348,10 @@ public class MetroidvaniaToolWindow : EditorWindow
         target.SincronizarAntes();
         EditorUtility.SetDirty(target);
         RefreshGrid();
-        SetStatus("Generado: " + vacias + " celdas, " + resultado.Observations + " observaciones, " + resultado.Backtracks + " retrocesos (semilla " + semilla + ").");
+        string estadisticas = algoritmo == "WFC"
+            ? $", {resultado.Observations} observaciones, {resultado.Backtracks} retrocesos"
+            : "";
+        SetStatus($"{algoritmo}: {vacias} celdas generadas{estadisticas} (semilla {semilla}).");
     }
 
     private void SetStatus(string texto, bool esError = false)

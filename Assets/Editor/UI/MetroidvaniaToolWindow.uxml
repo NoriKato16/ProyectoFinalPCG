@@ -41,7 +41,8 @@
                     </ui:VisualElement>
 
                     <ui:VisualElement name="assisted-panel" class="hidden">
-                        <ui:Label text="Asistente (WFC)" class="panel-title" />
+                        <ui:Label text="Asistente" class="panel-title" />
+                        <ui:DropdownField name="algorithm-field" label="Algoritmo" class="assist-field" />
                         <ui:DropdownField name="neighborhood-field" label="Vecindario" class="assist-field" />
                         <ui:IntegerField name="seed-field" label="Semilla (0 = aleatoria)" value="0" class="assist-field" />
                         <ui:IntegerField name="backtracks-field" label="Máx. retrocesos" value="10000" class="assist-field" />
