@@ -3,9 +3,10 @@
     <ui:VisualElement name="root" class="root">
 
         <ui:VisualElement name="toolbar" class="toolbar">
-            <uie:ObjectField name="tileset-field" label="TileSet" class="toolbar-field tileset-field" />
-            <ui:IntegerField name="width-field" label="Ancho" value="40" class="toolbar-field size-field" />
-            <ui:IntegerField name="height-field" label="Alto" value="24" class="toolbar-field size-field" />
+            <uie:ObjectField name="tileset-field" label="Tiles" class="toolbar-field tileset-field" />
+            <uie:ObjectField name="salas-field" label="Salas" class="toolbar-field tileset-field" />
+            <ui:IntegerField name="width-field" label="Ancho (salas)" value="8" class="toolbar-field size-field" />
+            <ui:IntegerField name="height-field" label="Alto (salas)" value="6" class="toolbar-field size-field" />
             <ui:Button name="new-map-button" text="Nuevo mapa" class="toolbar-button" />
             <ui:Button name="save-button" text="Guardar" class="toolbar-button toolbar-button--primary" />
         </ui:VisualElement>
@@ -14,7 +15,7 @@
 
             <ui:ScrollView name="grid-scroll" mode="VerticalAndHorizontal" class="grid-area">
                 <ui:VisualElement name="grid" class="grid">
-                    <ui:Label name="grid-placeholder" text="La grilla del mapa aparece acá." class="hint" />
+                    <ui:Label name="grid-placeholder" text="La grilla del mapa aparece aquí." class="hint" />
                 </ui:VisualElement>
             </ui:ScrollView>
 
@@ -26,38 +27,82 @@
                     <ui:Button name="mode-assisted" text="Asistido" class="mode-button" />
                 </ui:VisualElement>
 
-                <ui:Button name="load-tiles-button" text="Cargar Tiles" class="tool-button" />
-                <ui:Button name="identify-tiles-button" text="Identificar Tiles" class="tool-button" />
-                <ui:Button name="design-button" text="Diseñar" class="tool-button" />
+                <ui:Button name="identify-tiles-button" text="Tiles y salas" class="tool-button" />
                 <ui:Button name="build-button" text="Construir" class="tool-button" />
                 <ui:Button name="view-scene-button" text="Ver en escena" class="tool-button" />
 
                 <ui:VisualElement name="context-panel" class="context-panel">
 
                     <ui:VisualElement name="normal-panel">
-                        <ui:Label text="Pincel" class="panel-title" />
+                        <ui:Label text="Pincel de tiles" class="panel-title" />
+                        <ui:Label text="Retoca el detalle de una sala. Si el bloque está protegido, no se puede pintar." class="hint region-label" />
                         <ui:VisualElement name="palette" />
                         <ui:Button name="palette-erase" text="Borrar (vacío)" class="palette-button tile--vacio" />
                     </ui:VisualElement>
 
                     <ui:VisualElement name="assisted-panel" class="hidden">
-                        <ui:Label text="Asistente" class="panel-title" />
+
+                        <ui:Label name="guide-label" text="" class="guide" />
+
+                        <ui:Label text="1 · Elegir salas" class="panel-title" />
+                        <ui:Label text="Al hacer clic o arrastrar sobre el mapa:" class="hint region-label" />
+                        <ui:VisualElement class="tool-toggle">
+                            <ui:Button name="tool-select-button" text="Elegir salas" class="mode-button mode-button--active" />
+                            <ui:Button name="tool-sketch-button" text="Dibujar salas" class="mode-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="sketch-palette" class="hidden">
+                            <ui:Label text="Tipo de sala a colocar:" class="hint region-label" />
+                            <ui:VisualElement name="sketch-tiles" />
+                            <ui:Button name="sketch-erase" text="Borrar sala (vacío)" class="palette-button tile--vacio" />
+                        </ui:VisualElement>
+                        <ui:Label name="selection-label" text="" class="hint region-label" />
+
+                        <ui:Label text="2 · Regiones" class="panel-title panel-title--section" />
+                        <ui:Label text="Una región agrupa salas (por ejemplo, una zona del mundo). Su color se ve solo en la herramienta, no en la escena." class="hint region-label" />
+                        <ui:VisualElement name="region-list" class="region-list" />
+                        <ui:Button name="new-region-button" text="Nueva región con la selección" class="tool-button" />
+                        <ui:TextField name="region-name-field" label="Nombre" class="assist-field" />
+                        <uie:ColorField name="region-color-field" label="Color" class="assist-field" />
+                        <ui:Button name="delete-region-button" text="Eliminar región activa" class="tool-button" />
+
+                        <ui:Label text="3 · Generar" class="panel-title panel-title--section" />
                         <ui:DropdownField name="algorithm-field" label="Algoritmo" class="assist-field" />
-                        <ui:DropdownField name="neighborhood-field" label="Vecindario" class="assist-field" />
-                        <ui:IntegerField name="seed-field" label="Semilla (0 = aleatoria)" value="0" class="assist-field" />
-                        <ui:IntegerField name="backtracks-field" label="Máx. retrocesos" value="10000" class="assist-field" />
+                        <ui:IntegerField name="alternatives-field" label="Alternativas (1 a 8)" value="4" class="assist-field" />
+                        <ui:Label name="generate-target-label" text="" class="hint region-label" />
                         <ui:Button name="generate-button" text="Generar con WFC" class="generate-button" />
 
                         <ui:VisualElement name="proposal-actions" class="proposal-actions hidden">
-                            <ui:Label text="Propuesta pendiente: revisala en la grilla." class="hint" />
+                            <ui:Label text="Alternativas (★ = recomendada). Elige una para verla en el mapa:" class="hint" />
+                            <ui:VisualElement name="alternatives-list" class="alternatives-list" />
+                            <ui:Label name="alternative-detail" class="hint alternative-detail" />
                             <ui:Button name="accept-button" text="Aceptar" class="accept-button" />
                             <ui:Button name="reject-button" text="Rechazar" class="reject-button" />
                         </ui:VisualElement>
+
+                        <ui:Foldout name="advanced-foldout" text="Opciones avanzadas" value="false" class="weights-foldout advanced-foldout">
+                            <ui:Label text="Sobre la selección" class="panel-title" />
+                            <ui:Button name="assign-region-button" text="Asignar a la región activa" class="tool-button" />
+                            <ui:Button name="unassign-region-button" text="Quitar de su región" class="tool-button" />
+                            <ui:Button name="protect-button" text="Proteger salas (el asistente no las cambia)" class="tool-button" />
+                            <ui:Button name="unprotect-button" text="Desproteger salas" class="tool-button" />
+
+                            <ui:Label text="Ajustes del algoritmo" class="panel-title panel-title--section" />
+                            <ui:DropdownField name="neighborhood-field" label="Vecindario" class="assist-field" />
+                            <ui:IntegerField name="seed-field" label="Semilla (0 = aleatoria)" value="0" class="assist-field" />
+                            <ui:IntegerField name="backtracks-field" label="Máx. retrocesos" value="10000" class="assist-field" />
+                            <ui:Foldout name="weights-foldout" text="Criterios de evaluación" value="false" class="weights-foldout">
+                                <ui:Slider name="weight-connectivity" label="Conectividad" low-value="0" high-value="1" value="0.4" show-input-field="true" class="assist-field" />
+                                <ui:Slider name="weight-coverage" label="Cobertura" low-value="0" high-value="1" value="0.4" show-input-field="true" class="assist-field" />
+                                <ui:Slider name="weight-cleanliness" label="Limpieza" low-value="0" high-value="1" value="0.2" show-input-field="true" class="assist-field" />
+                            </ui:Foldout>
+                        </ui:Foldout>
                     </ui:VisualElement>
 
                     <ui:VisualElement name="tiles-panel" class="hidden">
-                        <ui:Label text="Tiles" class="panel-title" />
-                        <ui:Button name="load-matrix-button" text="Cargar matriz de entrenamiento..." class="tool-button" />
+                        <ui:Label text="Tiles y salas" class="panel-title" />
+                        <ui:DropdownField name="tileset-choice" label="Editar" class="assist-field" />
+                        <ui:Button name="load-matrix-button" text="Cargar matriz de salas..." class="tool-button" />
+                        <ui:Button name="export-matrix-button" text="Exportar salas como matriz..." class="tool-button" />
                         <ui:VisualElement name="tiles-inspector" class="tiles-inspector" />
                     </ui:VisualElement>
 

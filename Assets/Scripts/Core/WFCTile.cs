@@ -19,6 +19,15 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
 
     public enum WFCDirection { North, East, South, West, NorthEast, SouthEast, SouthWest, NorthWest }
 
+    // Que fisica 2D tiene el tile al construir el mapa en la escena.
+    public enum TipoColision
+    {
+        Ninguna,     // Se ve pero se atraviesa (cielo, cavernas, agua).
+        Solida,      // Bloquea al personaje por todos lados (roca, hierba).
+        Plataforma,  // Solo bloquea desde arriba: se puede subir desde abajo (plataformas de un solo sentido).
+        Puerta       // Zona disparadora (trigger): no bloquea, avisa cuando el personaje entra.
+    }
+
     [Serializable]
     public class WFCTile
     {
@@ -31,10 +40,17 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
         [Tooltip("Color del tile en la paleta y en la grilla de la herramienta.")]
         public Color color = Color.gray;
 
+        [Tooltip("Imagen del tile en el mapa construido. Opcional: si falta, se usa un cuadrado del color del tile.")]
+        public Sprite sprite;
+
+        [Tooltip("Objeto que se instancia en lugar del sprite al construir. Opcional; si se usa, la colision la define el propio prefab.")]
         public GameObject prefab;
         public bool available = true;
 
         [Tooltip("Si el jugador puede caminar por este tile. Lo usan las heuristicas de conectividad.")]
         public bool transitable;
+
+        [Tooltip("Fisica 2D al construir el mapa: Ninguna, Solida, Plataforma (un solo sentido) o Puerta (trigger).")]
+        public TipoColision colision;
     }
 }

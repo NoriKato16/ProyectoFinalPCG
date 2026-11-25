@@ -93,8 +93,8 @@
 }
 
 .cell {
-    width: 20px;
-    height: 20px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
     border-right-width: 1px;
     border-bottom-width: 1px;
@@ -247,10 +247,104 @@
     background-color: var(--danger);
 }
 
+/* Criterios de evaluacion (pesos de las heuristicas) */
+.weights-foldout {
+    margin: 0 0 8px 0;
+}
+
+/* Lista de alternativas de la propuesta: un boton por alternativa, la elegida lleva borde de acento */
+.alternatives-list {
+    margin: 6px 0;
+}
+
+.alternative-button {
+    margin: 0 0 4px 0;
+    padding: 5px 8px;
+    color: var(--text);
+    background-color: var(--bg-button);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    -unity-text-align: middle-left;
+}
+
+.alternative-button:hover {
+    background-color: var(--bg-button-hover);
+}
+
+.alternative-button--selected {
+    border-color: var(--accent);
+}
+
+.alternative-detail {
+    margin-bottom: 6px;
+}
+
 /* Celdas que el asistente propuso (estaban vacias) */
 .cell.cell--proposed {
     border-width: 1px;
     border-color: var(--accent);
+}
+
+/* Limites de cada sala: finos y tenues, y solo se ven en la pestaña Asistido (cuando importa elegir salas) */
+.grid--blocks .cell.cell--edge-r {
+    border-right-color: rgba(255, 255, 255, 0.22);
+}
+
+.grid--blocks .cell.cell--edge-b {
+    border-bottom-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Lista de regiones: una fila por region, con una franja del color de la region a la izquierda */
+.region-list {
+    margin-bottom: 8px;
+}
+
+.region-row {
+    margin: 0 0 4px 0;
+    padding: 5px 8px;
+    color: var(--text);
+    background-color: var(--bg-button);
+    border-width: 2px;
+    border-left-width: 10px;
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.region-row:hover {
+    background-color: var(--bg-button-hover);
+}
+
+.region-row--active {
+    border-top-color: var(--accent);
+    border-right-color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.tool-toggle {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+/* Region elegida para regenerar (borde claro) y celdas protegidas (borde ambar, mas grueso) */
+/* (el selector lleva ".grid" delante para ganarle a ".cell.tile--vacio", que se define mas abajo) */
+.grid .cell.cell--region {
+    border-width: 1px;
+    border-color: #F2F4F7;
+}
+
+.grid .cell.cell--locked {
+    border-width: 2px;
+    border-color: #F5A623;
+}
+
+.panel-title--section {
+    margin-top: 14px;
+}
+
+.region-label {
+    margin-bottom: 8px;
 }
 
 /* Paleta de pincel */
@@ -288,4 +382,22 @@
 .tiles-inspector .unity-base-field__label {
     min-width: 0;
     color: var(--text-dim);
+}
+
+/* Guia de siguiente paso (arriba del panel Asistido) */
+.guide {
+    margin: 0 0 12px 0;
+    padding: 8px 10px;
+    color: var(--text);
+    background-color: rgba(54, 123, 245, 0.18);
+    border-left-width: 4px;
+    border-left-color: var(--accent);
+    border-radius: 3px;
+    white-space: normal;
+}
+
+/* Mientras se dibujan salas, el mapa lleva un marco de acento para que el modo se note */
+.grid-area--sketch {
+    border-width: 3px;
+    border-color: var(--accent);
 }

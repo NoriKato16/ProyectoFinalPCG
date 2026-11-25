@@ -8,12 +8,16 @@ public class MapGrid
     private int[] tiles;
     private bool[] locked;
 
+    // Region a la que pertenece cada celda (0 = ninguna). Solo se usa en la grilla de salas.
+    private int[] regions;
+
     public MapGrid(int width, int height)
     {
         Width = width;
         Height = height;
         tiles = new int[width * height];
         locked = new bool[width * height];
+        regions = new int[width * height];
 
         for(int i = 0; i < tiles.Length;i++)
         {
@@ -49,6 +53,16 @@ public class MapGrid
         locked[posicion] = valor;
     }
 
+    public int GetRegion(int x, int y)
+    {
+        return regions[Indice(x, y)];
+    }
+
+    public void SetRegion(int x, int y, int id)
+    {
+        regions[Indice(x, y)] = id;
+    }
+
     public MapGrid Clone()
     {
         var copia = new MapGrid(Width, Height);
@@ -57,6 +71,7 @@ public class MapGrid
         {
             copia.tiles[i] = tiles[i];
             copia.locked[i] = locked[i];
+            copia.regions[i] = regions[i];
         }
         return copia;
     }

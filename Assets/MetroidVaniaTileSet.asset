@@ -17,31 +17,57 @@ MonoBehaviour:
   - id: C
     nombre: Cielo
     color: {r: 0.23137, g: 0.41569, b: 0.6, a: 1}
+    sprite: {fileID: 0}
     prefab: {fileID: 0}
     available: 1
     transitable: 0
+    colision: 0
   - id: H
     nombre: Hierba
     color: {r: 0.30588, g: 0.54118, b: 0.27059, a: 1}
+    sprite: {fileID: 0}
     prefab: {fileID: 0}
     available: 1
     transitable: 1
+    colision: 1
   - id: R
     nombre: Roca
     color: {r: 0.46275, g: 0.33725, b: 0.22745, a: 1}
+    sprite: {fileID: 0}
     prefab: {fileID: 0}
     available: 1
     transitable: 0
+    colision: 1
   - id: V
     nombre: Caverna
     color: {r: 0.22745, g: 0.15686, b: 0.1098, a: 1}
+    sprite: {fileID: 0}
     prefab: {fileID: 0}
     available: 1
     transitable: 1
+    colision: 0
   - id: A
     nombre: Agua
     color: {r: 0.43529, g: 0.65882, b: 0.78039, a: 1}
+    sprite: {fileID: 0}
     prefab: {fileID: 0}
     available: 1
     transitable: 0
+    colision: 0
+  - id: P
+    nombre: Plataforma
+    color: {r: 0.78824, g: 0.60784, b: 0.23137, a: 1}
+    sprite: {fileID: 0}
+    prefab: {fileID: 0}
+    available: 1
+    transitable: 1
+    colision: 2
+  - id: D
+    nombre: Puerta
+    color: {r: 0.55686, g: 0.35686, b: 0.81569, a: 1}
+    sprite: {fileID: 0}
+    prefab: {fileID: 0}
+    available: 1
+    transitable: 1
+    colision: 3
   matrizEntrenamiento: {fileID: 4900000, guid: 6d39648b3e391f440ab308c0ba85bcf6, type: 3}

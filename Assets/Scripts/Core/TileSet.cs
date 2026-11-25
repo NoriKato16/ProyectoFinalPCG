@@ -47,12 +47,14 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
         private List<WFCTile> tiles = new List<WFCTile>
         {
             // El orden define el indice de cada tile y debe coincidir con la paleta de la ventana:
-            // 0 = Cielo, 1 = Hierba, 2 = Roca, 3 = Caverna, 4 = Agua.
-            new WFCTile { id = "C", nombre = "Cielo",   color = new Color32(0x3B, 0x6A, 0x99, 255), transitable = false },
-            new WFCTile { id = "H", nombre = "Hierba",  color = new Color32(0x4E, 0x8A, 0x45, 255), transitable = true },
-            new WFCTile { id = "R", nombre = "Roca",    color = new Color32(0x76, 0x56, 0x3A, 255), transitable = false },
-            new WFCTile { id = "V", nombre = "Caverna", color = new Color32(0x3A, 0x28, 0x1C, 255), transitable = true },
-            new WFCTile { id = "A", nombre = "Agua",    color = new Color32(0x6F, 0xA8, 0xC7, 255), transitable = false }
+            // 0 = Cielo, 1 = Hierba, 2 = Roca, 3 = Caverna, 4 = Agua, 5 = Plataforma, 6 = Puerta.
+            new WFCTile { id = "C", nombre = "Cielo",      color = new Color32(0x3B, 0x6A, 0x99, 255), transitable = false, colision = TipoColision.Ninguna },
+            new WFCTile { id = "H", nombre = "Hierba",     color = new Color32(0x4E, 0x8A, 0x45, 255), transitable = true,  colision = TipoColision.Solida },
+            new WFCTile { id = "R", nombre = "Roca",       color = new Color32(0x76, 0x56, 0x3A, 255), transitable = false, colision = TipoColision.Solida },
+            new WFCTile { id = "V", nombre = "Caverna",    color = new Color32(0x3A, 0x28, 0x1C, 255), transitable = true,  colision = TipoColision.Ninguna },
+            new WFCTile { id = "A", nombre = "Agua",       color = new Color32(0x6F, 0xA8, 0xC7, 255), transitable = false, colision = TipoColision.Ninguna },
+            new WFCTile { id = "P", nombre = "Plataforma", color = new Color32(0xC9, 0x9B, 0x3B, 255), transitable = true,  colision = TipoColision.Plataforma },
+            new WFCTile { id = "D", nombre = "Puerta",     color = new Color32(0x8E, 0x5B, 0xD0, 255), transitable = true,  colision = TipoColision.Puerta }
         };
         [SerializeField] private TextAsset matrizEntrenamiento;
 

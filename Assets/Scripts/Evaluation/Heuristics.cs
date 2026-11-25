@@ -214,4 +214,55 @@ public static class Heuristics
         return Mathf.Sqrt(coberturaX * coberturaY);
     }
 
+    private static bool IsLoose(MapGrid grid, int x, int y)
+    {
+        int tile = grid.GetTiles(x, y);
+
+        for (int d = 0; d < 4; d++)
+        {
+            int nx = x + TileSet.Offsets[d].x;
+            int ny = y + TileSet.Offsets[d].y;
+
+            bool dentro = nx >= 0 && nx < grid.Width && ny >= 0 && ny < grid.Height;
+
+            if (dentro && grid.GetTiles(nx, ny) == tile)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static float Cleanliness(MapGrid grid)
+    {
+        int pintadas = 0;
+        int sueltas = 0;
+
+        for (int x = 0; x < grid.Width; x++)
+        {
+            for (int y = 0; y < grid.Height; y++)
+            {
+                if (grid.GetTiles(x, y) == MapGrid.Vacio)
+                {
+                    continue;
+                }
+
+                pintadas++;
+
+                if (IsLoose(grid, x, y))
+                {
+                    sueltas++;
+                }
+            }
+        }
+
+        if (pintadas == 0)
+        {
+            return 0;
+        }
+
+        return 1f - (float)sueltas/pintadas;
+    }
+
 }
