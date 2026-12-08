@@ -33,7 +33,7 @@ MonoBehaviour:
   - id: R
     nombre: Roca
     color: {r: 0.46275, g: 0.33725, b: 0.22745, a: 1}
-    sprite: {fileID: 0}
+    sprite: {fileID: -17522083, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     prefab: {fileID: 0}
     available: 1
     transitable: 0
@@ -41,7 +41,7 @@ MonoBehaviour:
   - id: V
     nombre: Caverna
     color: {r: 0.22745, g: 0.15686, b: 0.1098, a: 1}
-    sprite: {fileID: 0}
+    sprite: {fileID: 1346581322, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     prefab: {fileID: 0}
     available: 1
     transitable: 1
@@ -49,7 +49,7 @@ MonoBehaviour:
   - id: A
     nombre: Agua
     color: {r: 0.43529, g: 0.65882, b: 0.78039, a: 1}
-    sprite: {fileID: 0}
+    sprite: {fileID: 1172858846, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     prefab: {fileID: 0}
     available: 1
     transitable: 0
@@ -57,7 +57,7 @@ MonoBehaviour:
   - id: P
     nombre: Plataforma
     color: {r: 0.78824, g: 0.60784, b: 0.23137, a: 1}
-    sprite: {fileID: 0}
+    sprite: {fileID: -527207982, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     prefab: {fileID: 0}
     available: 1
     transitable: 1
@@ -65,9 +65,15 @@ MonoBehaviour:
   - id: D
     nombre: Puerta
     color: {r: 0.55686, g: 0.35686, b: 0.81569, a: 1}
-    sprite: {fileID: 0}
+    sprite: {fileID: 1290255128, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     prefab: {fileID: 0}
     available: 1
     transitable: 1
     colision: 3
   matrizEntrenamiento: {fileID: 4900000, guid: 6d39648b3e391f440ab308c0ba85bcf6, type: 3}
+  bordesRocaCaverna:
+    unLado: {fileID: -1284450511, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
+    esquina: {fileID: 1364102403, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}
+    opuestos: {fileID: 1364102405, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}
+    tresLados: {fileID: 1364102407, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}
+    cuatroLados: {fileID: 1364102415, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}

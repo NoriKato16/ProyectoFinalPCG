@@ -7,6 +7,20 @@ using UnityEngine;
 
 namespace Laboratorios.Lab10.WaveFunctionCollapse
 {
+    [Serializable]
+    public struct RockCaveSprites
+    {
+        [Tooltip("La losa oscura del recorte mira hacia arriba.")]
+        public Sprite unLado;
+        [Tooltip("Contactos arriba y a la derecha.")]
+        public Sprite esquina;
+        [Tooltip("Contactos arriba y abajo.")]
+        public Sprite opuestos;
+        [Tooltip("Contactos arriba, a la derecha y abajo.")]
+        public Sprite tresLados;
+        public Sprite cuatroLados;
+    }
+
     /*
      * ========================================================
      * LABORATORIO 8 - WFC II: APRENDIZAJE DESDE UNA MATRIZ
@@ -57,6 +71,7 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
             new WFCTile { id = "D", nombre = "Puerta",     color = new Color32(0x8E, 0x5B, 0xD0, 255), transitable = true,  colision = TipoColision.Puerta }
         };
         [SerializeField] private TextAsset matrizEntrenamiento;
+        [SerializeField] private RockCaveSprites bordesRocaCaverna;
 
         private void OnEnable()
         {
@@ -88,6 +103,7 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
         }
 
         public IReadOnlyList<WFCTile> Tiles => tiles;
+        public RockCaveSprites BordesRocaCaverna => bordesRocaCaverna;
         public int[,] Sample { get; private set; }
         public int[] Frequencies { get; private set; }
         public int[,,] Counts { get; private set; }

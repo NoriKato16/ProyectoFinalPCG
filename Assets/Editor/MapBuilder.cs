@@ -35,6 +35,38 @@ public static class MapBuilder
     private const string SpriteFolder = "Assets/Generated/Sprites";
     private const string SpritePath = SpriteFolder + "/Cuadrado.png";
     private const string PlayerPath = "Assets/Player/Jugador.prefab";
+    private const int CardinalSides = 4;
+    private const int AllSides = (1 << CardinalSides) - 1;
+    // Un giro exacto evita desplazar los vértices del collider de cuadrícula.
+    private static readonly Matrix4x4 ClockwiseQuarterTurn = new(
+        new Vector4(0f, -1f, 0f, 0f), new Vector4(1f, 0f, 0f, 0f),
+        new Vector4(0f, 0f, 1f, 0f), new Vector4(0f, 0f, 0f, 1f));
+
+    private sealed class RockCaveBorders
+    {
+        public readonly RoomExpander.FineTiles Terrain;
+        public readonly (Tile tile, Matrix4x4 rotation)[] Variants = new (Tile, Matrix4x4)[AllSides + 1];
+
+        public RockCaveBorders(RoomExpander.FineTiles terrain) => Terrain = terrain;
+
+        public int CaveMask(MapGrid grid, int x, int y)
+        {
+            int mask = 0;
+            for (int side = 0; side < CardinalSides; side++)
+            {
+                Vector2Int offset = TileSet.Offsets[side];
+                int neighborX = x + offset.x;
+                int neighborY = y + offset.y;
+                if (neighborX >= 0 && neighborX < grid.Width && neighborY >= 0 && neighborY < grid.Height
+                    && grid.GetTiles(neighborX, neighborY) == Terrain.open)
+                {
+                    mask |= 1 << side;
+                }
+            }
+
+            return mask;
+        }
+    }
 
     public class BuildReport
     {
@@ -75,13 +107,15 @@ public static class MapBuilder
 
         var cuadrado = EnsureSquareSprite();
         var tiles = BuildTileAssets(tileSet, cuadrado);
+        var rockBorders = BuildRockBorders(tileSet);
+        AssetDatabase.SaveAssets();
 
         var anterior = FindBuilt(target);
         var raiz = new GameObject(RootName);
         raiz.transform.SetParent(target.transform, false);
         try
         {
-            PopulateRoom(raiz.AddComponent<Grid>(), grid, tileSet, tiles, playerPrefab, anterior, informe);
+            PopulateRoom(raiz.AddComponent<Grid>(), grid, tileSet, tiles, rockBorders, playerPrefab, anterior, informe);
         }
         catch
         {
@@ -99,7 +133,7 @@ public static class MapBuilder
     }
 
     private static void PopulateRoom(Grid layout, MapGrid grid, TileSet tileSet, TileBase[] tiles,
-        PlayerController2D playerPrefab, Transform anterior, BuildReport informe)
+        RockCaveBorders rockBorders, PlayerController2D playerPrefab, Transform anterior, BuildReport informe)
     {
         var root = layout.transform;
         var fondo = CreateTilemap(root, "Fondo", 0);
@@ -117,6 +151,7 @@ public static class MapBuilder
             { fondo, new List<TileBase>() }, { suelo, new List<TileBase>() },
             { plataformas, new List<TileBase>() }, { puertas, new List<TileBase>() }
         };
+        var rockChanges = new List<TileChangeData>();
 
         Transform contenedorPrefabs = null;
 
@@ -159,7 +194,18 @@ public static class MapBuilder
                     default: destino = fondo; informe.background++; break;
                 }
 
-                posiciones[destino].Add(new Vector3Int(x, y, 0));
+                var cell = new Vector3Int(x, y, 0);
+                if (rockBorders != null && destino == suelo && tile == rockBorders.Terrain.wall)
+                {
+                    var variant = rockBorders.Variants[rockBorders.CaveMask(grid, x, y)];
+                    if (variant.tile != null)
+                    {
+                        rockChanges.Add(new TileChangeData(cell, variant.tile, Color.white, variant.rotation));
+                        continue;
+                    }
+                }
+
+                posiciones[destino].Add(cell);
                 piezas[destino].Add(tiles[tile]);
             }
         }
@@ -167,6 +213,11 @@ public static class MapBuilder
         foreach (var par in posiciones)
         {
             par.Key.SetTiles(par.Value.ToArray(), piezas[par.Key].ToArray());
+        }
+
+        if (rockChanges.Count > 0)
+        {
+            suelo.SetTiles(rockChanges.ToArray(), false);
         }
 
         AddSolidPhysics(suelo);
@@ -364,23 +415,67 @@ public static class MapBuilder
         {
             var definicion = tileSet.Tiles[i];
             string ruta = $"{TileFolder}/{tileSet.name}_{i}.asset";
-            var tile = AssetDatabase.LoadAssetAtPath<Tile>(ruta);
-
-            if (tile == null)
-            {
-                tile = ScriptableObject.CreateInstance<Tile>();
-                AssetDatabase.CreateAsset(tile, ruta);
-            }
-
-            tile.sprite = definicion.sprite != null ? definicion.sprite : cuadrado;
-            tile.color = definicion.sprite != null ? Color.white : definicion.color;
-            tile.colliderType = definicion.colision == TipoColision.Ninguna ? Tile.ColliderType.None : Tile.ColliderType.Grid;
-            EditorUtility.SetDirty(tile);
-            resultado[i] = tile;
+            Sprite sprite = definicion.sprite;
+            resultado[i] = SaveTile(ruta, sprite != null ? sprite : cuadrado,
+                sprite != null ? Color.white : definicion.color,
+                definicion.colision == TipoColision.Ninguna ? Tile.ColliderType.None : Tile.ColliderType.Grid);
         }
 
-        AssetDatabase.SaveAssets();
         return resultado;
+    }
+
+    private static RockCaveBorders BuildRockBorders(TileSet tileSet)
+    {
+        var sprites = tileSet.BordesRocaCaverna;
+        if (sprites.unLado == null || !RoomExpander.FineTiles.TryResolve(tileSet, out var terrain, out _))
+        {
+            return null;
+        }
+
+        var borders = new RockCaveBorders(terrain);
+        // Los bits y las rotaciones recorren el mismo orden que TileSet.Offsets: norte, este, sur, oeste.
+        var patterns = new (int mask, Sprite sprite)[]
+        {
+            (0b0001, sprites.unLado), (0b0011, sprites.esquina), (0b0101, sprites.opuestos),
+            (0b0111, sprites.tresLados), (AllSides, sprites.cuatroLados)
+        };
+
+        foreach (var pattern in patterns)
+        {
+            if (pattern.sprite == null)
+            {
+                continue;
+            }
+
+            var tile = SaveTile($"{TileFolder}/{tileSet.name}_RocaCaverna_{pattern.mask}.asset",
+                pattern.sprite, Color.white, Tile.ColliderType.Grid);
+            int mask = pattern.mask;
+            var rotation = Matrix4x4.identity;
+            while (borders.Variants[mask].tile == null)
+            {
+                borders.Variants[mask] = (tile, rotation);
+                mask = ((mask << 1) & AllSides) | (mask >> (CardinalSides - 1));
+                rotation *= ClockwiseQuarterTurn;
+            }
+        }
+
+        return borders;
+    }
+
+    private static Tile SaveTile(string path, Sprite sprite, Color color, Tile.ColliderType colliderType)
+    {
+        var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
+        if (tile == null)
+        {
+            tile = ScriptableObject.CreateInstance<Tile>();
+            AssetDatabase.CreateAsset(tile, path);
+        }
+
+        tile.sprite = sprite;
+        tile.color = color;
+        tile.colliderType = colliderType;
+        EditorUtility.SetDirty(tile);
+        return tile;
     }
 
     // Cuadrado blanco de 1 x 1 unidad que se tiñe con el color de cada tile.
