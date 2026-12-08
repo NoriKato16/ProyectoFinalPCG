@@ -6367,7 +6367,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: spritesheet-tiles-default_285
+      name: Roca_Contacto_Caverna
       rect:
         serializedVersion: 2
         x: 975
@@ -6565,7 +6565,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Roca_Contacto_Caverna
+      name: zxcz
       rect:
         serializedVersion: 2
         x: 390
@@ -7028,7 +7028,7 @@ TextureImporter:
       Plataforma: -527207982
       Puerta: 1290255128
       Roca: -17522083
-      Roca_Contacto_Caverna: -1284450511
+      Roca_Contacto_Caverna: 1387384033
       asdad: -1078436967
       spritesheet-tiles-default_1: 524305214
       spritesheet-tiles-default_10: 441479561
@@ -7231,7 +7231,6 @@ TextureImporter:
       spritesheet-tiles-default_281: 497306083
       spritesheet-tiles-default_283: -1707803413
       spritesheet-tiles-default_284: 39080758
-      spritesheet-tiles-default_285: 1387384033
       spritesheet-tiles-default_286: -730927818
       spritesheet-tiles-default_287: 1713403331
       spritesheet-tiles-default_288: 754795561
@@ -7334,6 +7333,7 @@ TextureImporter:
       spritesheet-tiles-default_97: 267256888
       spritesheet-tiles-default_98: 1683899892
       spritesheet-tiles-default_99: 1055592815
+      zxcz: -1284450511
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

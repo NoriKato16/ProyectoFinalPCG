@@ -72,7 +72,7 @@ MonoBehaviour:
     colision: 3
   matrizEntrenamiento: {fileID: 4900000, guid: 6d39648b3e391f440ab308c0ba85bcf6, type: 3}
   bordesRocaCaverna:
-    unLado: {fileID: -1284450511, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
+    unLado: {fileID: 1387384033, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     esquina: {fileID: 1364102403, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}
     opuestos: {fileID: 1364102405, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}
     tresLados: {fileID: 1364102407, guid: e95a609c5ae647deb0164c34cf848a3f, type: 3}
