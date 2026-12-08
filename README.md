@@ -4,8 +4,7 @@ Herramienta de iniciativa mixta para diseñar mapas de plataformas 2D de estilo 
 
 ## Integrantes
 
-El historial de Git registra a **Noriyuki Kato** y **TheMob009** como autores. La nómina formal de integrantes queda por confirmar.
-
+Noriyuki Kato, Matías Ortega
 ## Instalación
 
 1. Instala **Unity 6000.4.1f1** desde Unity Hub. [Versión del proyecto](ProjectSettings/ProjectVersion.txt)
@@ -74,15 +73,4 @@ Las propuestas se evalúan sobre el mapa expandido a tiles. La conectividad y la
 
 El asistente normaliza cada criterio entre las alternativas de la misma solicitud y calcula un promedio ponderado de 0 a 100. Los pesos iniciales son **0,4** en conectividad, **0,4** en cobertura y **0,2** en limpieza. La propuesta con mayor puntaje queda recomendada. Cambiar los pesos reordena las propuestas existentes. Para comparar mapas de solicitudes distintas, usa los valores de cada criterio. [MapEvaluator.cs](Assets/Scripts/Evaluation/MapEvaluator.cs) · [ProposalService.cs](Assets/Scripts/Generation/ProposalService.cs)
 
-## Por implementar
-
-- [ ] Mostrar el valor actual, el valor de la propuesta y la diferencia por heurística antes de aceptar un refinamiento.
-- [ ] Preservar los tiles y retoques manuales fuera de la región autorizada al actualizar conexiones. Hoy puede rehacerse el interior de una sala vecina sin protección. Una sala protegida conserva sus tiles, pero una conexión nueva hacia ella puede quedar abierta por un solo lado. Falta validar esas conexiones y avisar cuando una propuesta incompatible no se pueda aplicar.
-
-## Pendientes de demostración y entrega
-
-- [ ] Confirmar la nómina formal del equipo.
-- [ ] Añadir capturas comparativas del mapa inicial, el retoque manual y la regeneración parcial.
-- [ ] Preparar dos ciclos consecutivos de refinamiento sobre el mismo mapa. Comparar WFC y Markov, mostrar cómo influyeron las heurísticas en la elección y demostrar el cambio de una matriz o un recurso visual desde Unity.
-- [ ] Confirmar la visibilidad pública del repositorio y añadir el enlace a la página de itch.io con su descripción y material demostrativo. Confirmar la entrega de ambos enlaces en Educandus.
 
