@@ -1319,6 +1319,12 @@ public class MetroidvaniaToolWindow : EditorWindow
     // "Construir": crea en la escena el mapa 2D (Tilemaps con colisiones). Las regiones NO se construyen.
     private void BuildMap()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            SetStatus("Sal del modo Play antes de construir el mapa.", true);
+            return;
+        }
+
         if (target == null)
         {
             SetStatus("Primero crea un mapa con 'Nuevo mapa'.", true);
@@ -1340,7 +1346,16 @@ public class MetroidvaniaToolWindow : EditorWindow
         }
 
         var informe = MapBuilder.Build(target, tileSet);
-        SetStatus($"Mapa construido en 2D: {informe.Total} celdas ({informe.solid} sólidas, {informe.platforms} plataformas, {informe.doors} puertas, {informe.background} de fondo, {informe.prefabs} con prefab, {informe.skipped} vacías sin construir). Usa 'Ver en escena' para mirarlo.");
+        if (informe.error != null)
+        {
+            SetStatus(informe.error, true);
+            return;
+        }
+
+        string estadoJugador = informe.playerPlaced
+            ? "Pulsa Play para controlar al jugador."
+            : "No se encontró un lugar con piso y espacio para el jugador.";
+        SetStatus($"Se construyeron {informe.Total} celdas en 2D ({informe.solid} sólidas, {informe.platforms} plataformas, {informe.doors} puertas, {informe.background} de fondo, {informe.prefabs} con prefab, {informe.skipped} vacías sin construir). {estadoJugador}", !informe.playerPlaced);
     }
 
     // "Ver en escena": enfoca la vista de escena en el mapa ya construido.

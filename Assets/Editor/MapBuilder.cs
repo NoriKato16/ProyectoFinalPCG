@@ -34,6 +34,7 @@ public static class MapBuilder
     private const string TileFolder = "Assets/Generated/Tiles";
     private const string SpriteFolder = "Assets/Generated/Sprites";
     private const string SpritePath = SpriteFolder + "/Cuadrado.png";
+    private const string PlayerPath = "Assets/Player/Jugador.prefab";
 
     public class BuildReport
     {
@@ -43,6 +44,8 @@ public static class MapBuilder
         public int background;
         public int prefabs;
         public int skipped;
+        public bool playerPlaced;
+        public string error;
         public int Total => solid + platforms + doors + background + prefabs;
     }
 
@@ -56,27 +59,53 @@ public static class MapBuilder
         var informe = new BuildReport();
         var grid = target.Grid;
 
+        if (!HasBuildableTile(grid, tileSet))
+        {
+            informe.error = "El mapa está vacío. Genera y acepta una propuesta o pinta tiles antes de construir.";
+            return informe;
+        }
+
+        var playerAsset = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath);
+        var playerPrefab = playerAsset != null ? playerAsset.GetComponent<PlayerController2D>() : null;
+        if (playerPrefab == null)
+        {
+            informe.error = "Falta el prefab del jugador en " + PlayerPath;
+            return informe;
+        }
+
         var cuadrado = EnsureSquareSprite();
         var tiles = BuildTileAssets(tileSet, cuadrado);
 
         var anterior = FindBuilt(target);
+        var raiz = new GameObject(RootName);
+        raiz.transform.SetParent(target.transform, false);
+        try
+        {
+            PopulateRoom(raiz.AddComponent<Grid>(), grid, tileSet, tiles, playerPrefab, anterior, informe);
+        }
+        catch
+        {
+            Object.DestroyImmediate(raiz);
+            throw;
+        }
+
         if (anterior != null)
         {
             Undo.DestroyObjectImmediate(anterior.gameObject);
         }
 
-        var raiz = new GameObject(RootName);
         Undo.RegisterCreatedObjectUndo(raiz, "Construir mapa");
-        Undo.SetTransformParent(raiz.transform, target.transform, "Construir mapa");
-        raiz.transform.localPosition = Vector3.zero;
-        raiz.transform.localRotation = Quaternion.identity;
-        raiz.transform.localScale = Vector3.one;
-        raiz.AddComponent<Grid>();
+        return informe;
+    }
 
-        var fondo = CreateTilemap(raiz.transform, "Fondo", 0);
-        var suelo = CreateTilemap(raiz.transform, "Suelo", 1);
-        var plataformas = CreateTilemap(raiz.transform, "Plataformas", 2);
-        var puertas = CreateTilemap(raiz.transform, "Puertas", 3);
+    private static void PopulateRoom(Grid layout, MapGrid grid, TileSet tileSet, TileBase[] tiles,
+        PlayerController2D playerPrefab, Transform anterior, BuildReport informe)
+    {
+        var root = layout.transform;
+        var fondo = CreateTilemap(root, "Fondo", 0);
+        var suelo = CreateTilemap(root, "Suelo", 1);
+        var plataformas = CreateTilemap(root, "Plataformas", 2);
+        var puertas = CreateTilemap(root, "Puertas", 3);
 
         var posiciones = new Dictionary<Tilemap, List<Vector3Int>>
         {
@@ -111,7 +140,7 @@ public static class MapBuilder
                     if (contenedorPrefabs == null)
                     {
                         contenedorPrefabs = new GameObject("Prefabs").transform;
-                        contenedorPrefabs.SetParent(raiz.transform, false);
+                        contenedorPrefabs.SetParent(root, false);
                     }
 
                     var objeto = InstantiatePrefab(definicion.prefab, contenedorPrefabs);
@@ -144,7 +173,89 @@ public static class MapBuilder
         AddOneWayPhysics(plataformas);
         AddTriggerPhysics(puertas);
 
-        return informe;
+        informe.playerPlaced = TryPlacePlayer(grid, layout, fondo, suelo, plataformas, puertas, playerPrefab, anterior);
+    }
+
+    private static bool HasBuildableTile(MapGrid grid, TileSet tileSet)
+    {
+        for (int y = 0; y < grid.Height; y++)
+        {
+            for (int x = 0; x < grid.Width; x++)
+            {
+                int tile = grid.GetTiles(x, y);
+                if (tile >= 0 && tile < tileSet.Tiles.Count)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryPlacePlayer(MapGrid grid, Grid layout, Tilemap fondo, Tilemap suelo,
+        Tilemap plataformas, Tilemap puertas, PlayerController2D playerPrefab, Transform anterior)
+    {
+        var root = layout.transform;
+        var physics = root.gameObject.scene.GetPhysicsScene2D();
+        var capsule = playerPrefab.GetComponent<CapsuleCollider2D>();
+        var scale = Vector3.Scale(root.lossyScale, playerPrefab.transform.localScale);
+        var size = new Vector2(capsule.size.x * Mathf.Abs(scale.x), capsule.size.y * Mathf.Abs(scale.y));
+        var offset = root.TransformVector(Vector3.Scale(capsule.offset, playerPrefab.transform.localScale));
+        float angle = root.eulerAngles.z;
+        float supportDistance = (size.y + Mathf.Abs(scale.y)) * 0.5f;
+        var contactFilter = new ContactFilter2D { useTriggers = false };
+        var overlaps = new List<Collider2D>();
+        var supports = new List<RaycastHit2D>();
+        Vector3? spawn = null;
+
+        Physics2D.SyncTransforms();
+        // Prioriza el interior pintado. Un mapa pintado a mano también puede dejar las celdas de aire vacías.
+        for (int pass = 0; pass < 2 && !spawn.HasValue; pass++)
+        {
+            for (int y = 0; y < grid.Height && !spawn.HasValue; y++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    var cell = new Vector3Int(x, y, 0);
+                    if (fondo.HasTile(cell) != (pass == 0) || suelo.HasTile(cell) || plataformas.HasTile(cell) || puertas.HasTile(cell))
+                    {
+                        continue;
+                    }
+
+                    Vector3 position = layout.GetCellCenterWorld(cell);
+                    Vector2 center = position + offset;
+                    physics.OverlapCapsule(center, size, capsule.direction, angle, contactFilter, overlaps);
+                    if (overlaps.Exists(other => anterior == null || !other.transform.IsChildOf(anterior)))
+                    {
+                        continue;
+                    }
+
+                    physics.Raycast(center, Vector2.down, supportDistance, contactFilter, supports);
+                    if (supports.Exists(hit => hit.normal.y > 0.6f && hit.collider.transform.IsChildOf(root)))
+                    {
+                        spawn = position;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!spawn.HasValue)
+        {
+            return false;
+        }
+
+        var player = InstantiatePrefab(playerPrefab.gameObject, root).GetComponent<PlayerController2D>();
+        player.transform.position = spawn.Value;
+        float minY = Mathf.Min(layout.CellToWorld(Vector3Int.zero).y,
+            layout.CellToWorld(new Vector3Int(grid.Width, 0, 0)).y,
+            layout.CellToWorld(new Vector3Int(0, grid.Height, 0)).y,
+            layout.CellToWorld(new Vector3Int(grid.Width, grid.Height, 0)).y);
+        player.SetFallLimit(minY - 3f);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(player);
+        return true;
     }
 
     // Enfoca la vista de escena en el mapa construido (en 2D, de lado) y lo deja seleccionado.
