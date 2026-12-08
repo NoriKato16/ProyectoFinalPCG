@@ -12,16 +12,16 @@ using UnityEngine;
  * Sirven para COMPARAR alternativas entre si, no como nota absoluta.
  *
  * Una celda es "transitable" si su tile tiene marcado el campo
- * "transitable" en el TileSet (hoy: hierba y caverna).
+ * "transitable" en el TileSet (caverna, plataforma y puerta en el catálogo del proyecto).
  *
  * Esta primera heuristica es la CONECTIVIDAD:
  *   conectividad = celdas de la mayor zona conexa / celdas transitables totales
  *
- * EJEMPLO (. = no transitable, H y V = transitables):
+ * EJEMPLO (. = no transitable, P y V = transitables):
  *
- *     H H H .
- *     . . H V
- *     H . . .
+ *     P P P .
+ *     . . P V
+ *     P . . .
  *
  * Hay 6 celdas transitables. Cinco estan unidas (las dos filas de arriba) y
  * una queda aislada abajo a la izquierda. Conectividad = 5 / 6 = 0,83.

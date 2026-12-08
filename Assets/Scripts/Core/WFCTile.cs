@@ -22,8 +22,8 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
     // Que fisica 2D tiene el tile al construir el mapa en la escena.
     public enum TipoColision
     {
-        Ninguna,     // Se ve pero se atraviesa (cielo, cavernas, agua).
-        Solida,      // Bloquea al personaje por todos lados (roca, hierba).
+        Ninguna,     // Se ve pero se atraviesa (caverna, agua).
+        Solida,      // Bloquea al personaje por todos lados (roca).
         Plataforma,  // Solo bloquea desde arriba: se puede subir desde abajo (plataformas de un solo sentido).
         Puerta       // Zona disparadora (trigger): no bloquea, avisa cuando el personaje entra.
     }

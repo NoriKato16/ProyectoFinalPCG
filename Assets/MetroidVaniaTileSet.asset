@@ -14,22 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Laboratorios.Lab10.WaveFunctionCollapse.TileSet
   id: Terreno
   tiles:
-  - id: C
-    nombre: Cielo
-    color: {r: 0.23137, g: 0.41569, b: 0.6, a: 1}
-    sprite: {fileID: 0}
-    prefab: {fileID: 0}
-    available: 1
-    transitable: 0
-    colision: 0
-  - id: H
-    nombre: Hierba
-    color: {r: 0.30588, g: 0.54118, b: 0.27059, a: 1}
-    sprite: {fileID: 0}
-    prefab: {fileID: 0}
-    available: 1
-    transitable: 1
-    colision: 1
   - id: R
     nombre: Roca
     color: {r: 0.46275, g: 0.33725, b: 0.22745, a: 1}
@@ -49,7 +33,7 @@ MonoBehaviour:
   - id: A
     nombre: Agua
     color: {r: 0.43529, g: 0.65882, b: 0.78039, a: 1}
-    sprite: {fileID: 1172858846, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
+    sprite: {fileID: -613483229, guid: acf8830664f1d91498b23d0c75a1c008, type: 3}
     prefab: {fileID: 0}
     available: 1
     transitable: 0

@@ -13,8 +13,8 @@ using UnityEngine.Tilemaps;
  * Convierte el MapGrid (datos) en un mapa 2D de verdad, con Tilemaps de Unity. Un Tilemap por tipo de fisica
  * (el campo "colision" de cada tile en el TileSet):
  *
- *   Fondo        tiles sin colision (cielo, cavernas, agua)        solo se ven
- *   Suelo        tiles solidos (roca, hierba)                      colision 2D fusionada en una sola forma
+ *   Fondo        tiles sin colision, incluida la caverna detrás de las plataformas
+ *   Suelo        tiles solidos (roca)                             colision 2D fusionada en una sola forma
  *   Plataformas  tiles de un solo sentido                          se pueden subir desde abajo y pisar desde arriba
  *   Puertas      tiles de puerta                                   zona disparadora (trigger): no bloquea
  *
@@ -136,10 +136,20 @@ public static class MapBuilder
         RockCaveBorders rockBorders, PlayerController2D playerPrefab, Transform anterior, BuildReport informe)
     {
         var root = layout.transform;
-        var fondo = CreateTilemap(root, "Fondo", 0);
+        var fondo = CreateTilemap(root, "Fondo", -1);
         var suelo = CreateTilemap(root, "Suelo", 1);
         var plataformas = CreateTilemap(root, "Plataformas", 2);
         var puertas = CreateTilemap(root, "Puertas", 3);
+
+        TileBase fondoCaverna = null;
+        for (int i = 0; i < tileSet.Tiles.Count; i++)
+        {
+            if (tileSet.Tiles[i].id == "V")
+            {
+                fondoCaverna = tiles[i];
+                break;
+            }
+        }
 
         var posiciones = new Dictionary<Tilemap, List<Vector3Int>>
         {
@@ -152,6 +162,7 @@ public static class MapBuilder
             { plataformas, new List<TileBase>() }, { puertas, new List<TileBase>() }
         };
         var rockChanges = new List<TileChangeData>();
+        var fondosDePlataforma = new List<Vector3Int>();
 
         Transform contenedorPrefabs = null;
 
@@ -169,6 +180,11 @@ public static class MapBuilder
                 }
 
                 var definicion = tileSet.Tiles[tile];
+                var cell = new Vector3Int(x, y, 0);
+                if (fondoCaverna != null && definicion.colision == TipoColision.Plataforma)
+                {
+                    fondosDePlataforma.Add(cell);
+                }
 
                 if (definicion.prefab != null)
                 {
@@ -194,7 +210,6 @@ public static class MapBuilder
                     default: destino = fondo; informe.background++; break;
                 }
 
-                var cell = new Vector3Int(x, y, 0);
                 if (rockBorders != null && destino == suelo && tile == rockBorders.Terrain.wall)
                 {
                     var variant = rockBorders.Variants[rockBorders.CaveMask(grid, x, y)];
@@ -225,6 +240,14 @@ public static class MapBuilder
         AddTriggerPhysics(puertas);
 
         informe.playerPlaced = TryPlacePlayer(grid, layout, fondo, suelo, plataformas, puertas, playerPrefab, anterior);
+
+        // Añade el decorado después de buscar la posición inicial del jugador.
+        if (fondosDePlataforma.Count > 0)
+        {
+            var piezasDeFondo = new TileBase[fondosDePlataforma.Count];
+            System.Array.Fill(piezasDeFondo, fondoCaverna);
+            fondo.SetTiles(fondosDePlataforma.ToArray(), piezasDeFondo);
+        }
     }
 
     private static bool HasBuildableTile(MapGrid grid, TileSet tileSet)
