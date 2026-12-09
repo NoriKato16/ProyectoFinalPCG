@@ -7,14 +7,14 @@ V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V
 V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V
 V,V,V,V,V,V,R,R,R,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,R,V,R,V,V,V
 R,R,R,R,R,V,R,R,R,R,R,R,R,V,V,V,V,V,V,V,R,R,R,R,R,R,R,V,R,R,R,R
-R,R,R,R,R,V,R,R,R,R,R,R,R,R,R,A,A,A,A,R,R,R,R,R,R,R,R,V,R,R,R,R
-R,R,R,R,R,V,R,R,R,R,R,R,R,R,R,R,A,A,R,R,R,R,R,R,R,R,R,V,R,R,R,R
+R,R,R,R,R,V,R,R,R,R,R,R,R,R,R,V,V,V,V,R,R,R,R,R,R,R,R,V,R,R,R,R
+R,R,R,R,R,V,R,R,R,R,R,R,R,R,R,R,V,V,R,R,R,R,R,R,R,R,R,V,R,R,R,R
 R,R,R,R,R,V,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,R,R,R,R
 R,R,R,R,R,V,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,V,V,V,V,V,V,R
 R,R,R,V,V,V,V,V,V,V,R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,V,V,V,V,V,V,R
 R,R,R,V,V,V,V,V,V,V,R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,V,V,V,V,V,V,R
 R,R,R,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,V,R,R,R,R,R,R,R
 R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,V,V,V,V,V,V,V,V,V,V,R,R,R,R,R,R,R
-R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,V,A,A,A,A,A,V,V,V,V,R,R,R,R,R,R,R
+R,R,R,R,R,R,R,R,R,R,R,R,R,R,V,V,V,V,V,V,V,V,V,V,V,R,R,R,R,R,R,R
 R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R
 R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R,R

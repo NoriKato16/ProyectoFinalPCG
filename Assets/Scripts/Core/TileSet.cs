@@ -177,6 +177,8 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
                 throw new FormatException("No hay tiles configurados.");
             }
 
+            // Un símbolo desconocido se reemplaza por Macizo o Roca en los catálogos del proyecto.
+            int fallbackTile = Math.Max(0, tiles.FindIndex(tile => !tile.transitable));
             var rows = new List<string[]>();
             string[] lines = (text ?? "").TrimStart('﻿').Replace("\r", "").Split('\n');
 
@@ -208,16 +210,6 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
                     throw new FormatException("La matriz debe ser rectangular.");
                 }
 
-                for (int x = 0; x < tokens.Length; x++)
-                {
-                    tokens[x] = tokens[x].Trim();
-
-                    if (!symbols.ContainsKey(tokens[x]))
-                    {
-                        throw new FormatException("Tile desconocido: " + tokens[x]);
-                    }
-                }
-
                 rows.Add(tokens);
             }
 
@@ -237,15 +229,15 @@ namespace Laboratorios.Lab10.WaveFunctionCollapse
 
             // Recorremos "rows" tal como vino del texto: i = fila (0 = la
             // linea de mas arriba del archivo), j = columna. Por cada
-            // simbolo validado, lo traducimos a su indice de tile y lo
+            // simbolo, buscamos su indice de tile o usamos el respaldo y lo
             // guardamos en la posicion que le corresponde dentro de "matrix".
             for (int i = 0; i < height; i++)
             {
                 string symbol;
                 for (int j = 0; j < width; j++)
                 {
-                    symbol = rows[i][j];
-                    int indiceTile = symbols[symbol]; // traduce el simbolo (ej. "P") a su indice de tile
+                    symbol = rows[i][j].Trim();
+                    int indiceTile = symbols.TryGetValue(symbol, out int tile) ? tile : fallbackTile;
 
                     // x no necesita ninguna transformacion: las columnas van
                     // en el mismo orden en el texto que en Unity (izquierda

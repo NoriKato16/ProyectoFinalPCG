@@ -24,12 +24,12 @@ using UnityEngine.Tilemaps;
  * Si un tile tiene PREFAB asignado en el TileSet, en su lugar se instancia el prefab (con su propia fisica).
  * Si tiene SPRITE, se usa; si no, un cuadrado del color del tile (prototipado rapido).
  *
- * Todo cuelga de un objeto "Mapa construido", hijo del mapa de la escena. Al construir de nuevo se borra y se
- * rehace entero, asi que nunca se acumulan copias. Las regiones (colores de la herramienta) NO se construyen.
+ * Los Tilemaps cuelgan de un objeto "Mapa", hijo del objeto con los datos de edición. Al construir de nuevo
+ * se reemplaza ese hijo. Las regiones de la herramienta solo existen en los datos de edición.
  */
 public static class MapBuilder
 {
-    public const string RootName = "Mapa construido";
+    public const string RootName = "Mapa";
 
     private const string TileFolder = "Assets/Generated/Tiles";
     private const string SpriteFolder = "Assets/Generated/Sprites";
@@ -83,7 +83,22 @@ public static class MapBuilder
 
     public static Transform FindBuilt(MapGridComponent target)
     {
-        return target == null ? null : target.transform.Find(RootName);
+        if (target == null)
+        {
+            return null;
+        }
+
+        foreach (Transform child in target.transform)
+        {
+            if (child.name == RootName && child.GetComponent<Grid>() != null
+                && child.Find("Fondo") != null && child.Find("Suelo") != null
+                && child.Find("Plataformas") != null && child.Find("Puertas") != null)
+            {
+                return child;
+            }
+        }
+
+        return target.transform.Find("Mapa construido");
     }
 
     public static BuildReport Build(MapGridComponent target, TileSet tileSet)

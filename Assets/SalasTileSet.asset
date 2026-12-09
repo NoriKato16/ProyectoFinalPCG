@@ -54,4 +54,10 @@ MonoBehaviour:
     available: 1
     transitable: 1
     colision: 0
-  matrizEntrenamiento: {fileID: 4900000, guid: 2f4bb93b0a694371bfe71742e49b1e4f, type: 3}
+  matrizEntrenamiento: {fileID: 4900000, guid: b47d4ce0980b672459e3db19396fcbae, type: 3}
+  bordesRocaCaverna:
+    unLado: {fileID: 0}
+    esquina: {fileID: 0}
+    opuestos: {fileID: 0}
+    tresLados: {fileID: 0}
+    cuatroLados: {fileID: 0}

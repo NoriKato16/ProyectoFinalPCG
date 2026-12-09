@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 639884333f3d05b42a4b3f32f172a12b, type: 3}
-  m_Name: MetroidVaniaTileSet
+  m_Name: TerrenoTileSet
   m_EditorClassIdentifier: Assembly-CSharp::Laboratorios.Lab10.WaveFunctionCollapse.TileSet
   id: Terreno
   tiles:

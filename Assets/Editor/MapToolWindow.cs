@@ -16,10 +16,10 @@ using UnityEngine.UIElements;
  * Pestaña Normal: pincel de tiles. Pestaña Asistido: regiones, selección de salas, dibujo del esqueleto,
  * protección y generación con propuestas.
  */
-public class MetroidvaniaToolWindow : EditorWindow
+public class MapToolWindow : EditorWindow
 {
     private const string UiFolder = "Assets/Editor/UI/";
-    private const string DefaultTilesPath = "Assets/MetroidVaniaTileSet.asset";
+    private const string DefaultTilesPath = "Assets/TerrenoTileSet.asset";
     private const string DefaultSalasPath = "Assets/SalasTileSet.asset";
     private static readonly string[] PanelNames = { "normal-panel", "assisted-panel", "tiles-panel" };
 
@@ -62,11 +62,11 @@ public class MetroidvaniaToolWindow : EditorWindow
     private Vector2Int selectionEnd;
     private int activeRegionId;
 
-    [MenuItem("PCG/Herramienta Metroidvania")]
+    [MenuItem("PCG/Herramienta de mapas")]
     public static void Open()
     {
-        var window = GetWindow<MetroidvaniaToolWindow>();
-        window.titleContent = new GUIContent("Metroidvania Tool");
+        var window = GetWindow<MapToolWindow>();
+        window.titleContent = new GUIContent("Herramienta de mapas");
         window.minSize = new Vector2(900, 560);
     }
 
@@ -96,8 +96,8 @@ public class MetroidvaniaToolWindow : EditorWindow
 
     private void CreateGUI()
     {
-        var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UiFolder + "MetroidvaniaToolWindow.uxml");
-        var uss = AssetDatabase.LoadAssetAtPath<StyleSheet>(UiFolder + "MetroidvaniaToolWindow.uss");
+        var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UiFolder + "MapToolWindow.uxml");
+        var uss = AssetDatabase.LoadAssetAtPath<StyleSheet>(UiFolder + "MapToolWindow.uss");
 
         if (uxml == null || uss == null)
         {
@@ -522,7 +522,7 @@ public class MetroidvaniaToolWindow : EditorWindow
 
         if (target == null)
         {
-            var go = new GameObject("Mapa Metroidvania");
+            var go = new GameObject("Mapa");
             Undo.RegisterCreatedObjectUndo(go, "Crear mapa");
             target = go.AddComponent<MapGridComponent>();
         }
@@ -1570,6 +1570,7 @@ public class MetroidvaniaToolWindow : EditorWindow
     private void RebuildTilesInspector()
     {
         var contenedor = rootVisualElement.Q<VisualElement>("tiles-inspector");
+        contenedor.Unbind();
         contenedor.Clear();
 
         bool editaSalas = rootVisualElement.Q<DropdownField>("tileset-choice").value == "Salas";

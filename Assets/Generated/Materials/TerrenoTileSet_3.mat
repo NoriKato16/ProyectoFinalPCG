@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: MetroidVaniaTileSet_2
+  m_Name: TerrenoTileSet_3
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -116,13 +116,13 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.46275, g: 0.33725, b: 0.22745, a: 1}
-    - _Color: {r: 0.46274996, g: 0.33724996, b: 0.22744992, a: 1}
+    - _BaseColor: {r: 0.22745, g: 0.15686, b: 0.1098, a: 1}
+    - _Color: {r: 0.22744992, g: 0.15685996, b: 0.10979997, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!114 &9183269269230933260
+--- !u!114 &7644332507649981077
 MonoBehaviour:
   m_ObjectHideFlags: 11
   m_CorrespondingSourceObject: {fileID: 0}

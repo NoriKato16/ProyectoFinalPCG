@@ -1,6 +1,8 @@
 # ProyectoFinalPCG
 
-Herramienta de iniciativa mixta para diseñar mapas de plataformas 2D de estilo metroidvania en Unity. El diseñador dibuja salas, retoca tiles y protege zonas del mapa. El asistente propone variaciones con Wave Function Collapse (WFC) o cadenas de Markov, las evalúa y recomienda una. El diseñador decide cuál aplicar y puede seguir editando el resultado.
+Herramienta de iniciativa mixta para diseñar mapas de exploración y plataformas 2D en Unity. El diseñador dibuja salas, retoca tiles y protege zonas del mapa. El asistente propone variaciones con Wave Function Collapse (WFC) o cadenas de Markov, las evalúa y recomienda una. El diseñador decide cuál aplicar y puede seguir editando el resultado.
+
+[Página del proyecto en itch.io](https://themob-00.itch.io/2d-level-assistant)
 
 ## Integrantes
 
@@ -15,7 +17,7 @@ Noriyuki Kato, Matías Ortega
    ```
 
 3. En Unity Hub, añade la carpeta `ProyectoFinalPCG` como proyecto local y ábrela. Unity Package Manager resuelve las dependencias del proyecto, entre ellas **Universal Render Pipeline 17.4.0**, **Input System 1.19.0**, **2D Sprite 1.0.0** y el módulo **Tilemap**. [Manifiesto de paquetes](Packages/manifest.json)
-4. Abre [SampleScene](Assets/Scenes/SampleScene.unity) y selecciona **PCG → Herramienta Metroidvania** en el menú de Unity.
+4. Abre [SampleScene](Assets/Scenes/SampleScene.unity) y selecciona **PCG → Herramienta de mapas** en el menú de Unity.
 
 ## Uso en Unity
 
@@ -37,11 +39,11 @@ WFC y Markov utilizan la misma grilla de salas. Cada celda indica el tipo de sal
 | `V` | Pasillo vertical | Norte y sur |
 | `X` | Cruce | Norte, este, sur y oeste |
 
-El catálogo de detalle contiene **Roca** (`R`), **Caverna** (`V`), **Agua** (`A`), **Plataforma** (`P`) y **Puerta** (`D`). Los símbolos de salas y tiles se interpretan según el catálogo correspondiente. Una representación alternativa sería una única grilla de tiles con la que los algoritmos generaran directamente cada pared, plataforma y abertura. [Catálogo de salas](Assets/SalasTileSet.asset) · [Catálogo de tiles](Assets/MetroidVaniaTileSet.asset)
+El catálogo de detalle contiene **Roca** (`R`), **Caverna** (`V`), **Agua** (`A`), **Plataforma** (`P`) y **Puerta** (`D`). Los símbolos de salas y tiles se interpretan según el catálogo correspondiente. Una representación alternativa sería una única grilla de tiles con la que los algoritmos generaran directamente cada pared, plataforma y abertura. [Catálogo de salas](Assets/SalasTileSet.asset) · [Catálogo de tiles](Assets/TerrenoTileSet.asset)
 
 ## Entrenamiento y recursos visuales
 
-- La matriz de generación predeterminada es [salas_ejemplo.txt](Assets/TrainingData/salas_ejemplo.txt), de **27 × 114**. Los archivos [metroidvania_ejemplo.txt](Assets/TrainingData/metroidvania_ejemplo.txt) y [metroidvania_v2.txt](Assets/TrainingData/metroidvania_v2.txt) son ejemplos del catálogo de detalle. El asistente aprende de la matriz asignada al catálogo de salas.
+- La matriz de generación predeterminada es [salas_ampliadas.txt](Assets/TrainingData/salas_ampliadas.txt), con **15 mapas de ejemplo en 27 × 135 celdas**. Incluye los seis mapas de la matriz original de salas. El asistente aprende de la matriz asignada al catálogo de salas. El catálogo de detalle tiene asignada [terreno_ejemplo.txt](Assets/TrainingData/terreno_ejemplo.txt).
 - En **Tiles y salas → Cargar matriz de salas…**, selecciona un `.txt` o `.csv`. Usa una matriz rectangular de hasta 4.096 celdas, con la fila superior primero y símbolos de un carácter definidos en el catálogo de salas. Los símbolos se pueden separar por comas. **Exportar salas como matriz…** permite reutilizar un mapa editado como ejemplo y escribe las salas vacías como macizo (`M`). [Lectura de matrices](Assets/Scripts/Core/TileSet.cs) · [Exportación](Assets/Scripts/Core/TrainingMatrix.cs)
 - En **Tiles y salas → Editar → Tiles**, puedes cambiar el color o asignar sprites y prefabs al catálogo de detalle desde el editor. **Construir** utiliza esos recursos para materializar el mapa en la escena. [Construcción de la escena](Assets/Editor/MapBuilder.cs)
 
@@ -53,13 +55,17 @@ El catálogo de detalle contiene **Roca** (`R`), **Caverna** (`V`), **Agua** (`A
 
 ### Comparación técnica
 
-Se probaron las semillas 1 a 100 por configuración con la matriz predeterminada y una grilla de **8 × 6** salas. Las pruebas se ejecutaron sobre el código C# fuera del editor de Unity. Cada cifra cuenta mapas con al menos una adyacencia vertical ausente en la muestra.
+Se generó un mapa por semilla, de la **1 a la 100**, para cada algoritmo y escenario con [salas_ampliadas.txt](Assets/TrainingData/salas_ampliadas.txt). La grilla fue de **8 × 6** salas y WFC tuvo un límite de **10.000 retrocesos**. Las pruebas ejecutaron el código C# de los generadores fuera del editor de Unity.
+
+En el escenario con protección se fijaron `M (0, 0)`, `H (2, 1)`, `V (5, 2)`, `X (4, 3)` y `S (7, 3)`, con el origen en la esquina inferior izquierda. El resto de la grilla empezó vacío. Cada cifra cuenta los mapas con al menos un par de salas vecinas en vertical que no aparece, en ese mismo orden de abajo hacia arriba, en la matriz de entrenamiento.
 
 | Algoritmo | Mapa inicial vacío | Mapa con cinco salas protegidas |
 | --- | ---: | ---: |
 | WFC con 4 vecinos | 0 de 100 | 0 de 100 |
 | WFC con 8 vecinos | 0 de 100 | 0 de 100 |
-| Markov | 60 de 100 | 67 de 100 |
+| Markov | 0 de 100 | 0 de 100 |
+
+Los **600 intentos** se completaron. Las cinco salas protegidas conservaron su tipo en todas las ejecuciones de ese escenario. La matriz contiene 19 de las 25 parejas verticales posibles entre los cinco tipos de sala.
 
 ## Heurísticas y recomendación
 
