@@ -74,6 +74,7 @@
                         <ui:VisualElement name="proposal-actions" class="proposal-actions hidden">
                             <ui:Label text="Alternativas (★ = recomendada). Elige una para verla en el mapa:" class="hint" />
                             <ui:VisualElement name="alternatives-list" class="alternatives-list" />
+                            <ui:VisualElement name="comparison-table" class="comparison-table" />
                             <ui:Label name="alternative-detail" class="hint alternative-detail" />
                             <ui:Button name="accept-button" text="Aceptar" class="accept-button" />
                             <ui:Button name="reject-button" text="Rechazar" class="reject-button" />
@@ -83,7 +84,7 @@
                             <ui:Label text="Sobre la selección" class="panel-title" />
                             <ui:Button name="assign-region-button" text="Asignar a la región activa" class="tool-button" />
                             <ui:Button name="unassign-region-button" text="Quitar de su región" class="tool-button" />
-                            <ui:Button name="protect-button" text="Proteger salas (el asistente no las cambia)" class="tool-button" />
+                            <ui:Button name="protect-button" text="Proteger salas" tooltip="El asistente no cambia las salas protegidas" class="tool-button" />
                             <ui:Button name="unprotect-button" text="Desproteger salas" class="tool-button" />
 
                             <ui:Label text="Ajustes del algoritmo" class="panel-title panel-title--section" />

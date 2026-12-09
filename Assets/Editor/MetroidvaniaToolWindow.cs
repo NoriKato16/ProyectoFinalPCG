@@ -662,24 +662,34 @@ public class MetroidvaniaToolWindow : EditorWindow
 
     // ---------- Cambios en la grilla de salas ----------
 
-    // Aplica un cambio a las salas y rehace solo los bloques de tiles cuyo aspecto cambió. Un bloque protegido no se toca.
-    private bool ApplyMacroChange(string nombreUndo, Action<MapGrid> cambio)
+    // Cambios que son solo datos de las salas (a qué región pertenecen): no modifican ningún tile del mapa.
+    private void ApplyRoomData(string nombreUndo, Action<MapGrid> cambio)
     {
-        var macro = target.Macro;
         Undo.RecordObject(target, nombreUndo);
-        var antes = macro.Clone();
-        cambio(macro);
-
-        var salas = CurrentSalasTileSet();
-        var tiles = CurrentTileSet();
-
-        if (salas != null && tiles != null && RoomExpander.FineTiles.TryResolve(tiles, out var plantillas, out _))
-        {
-            RoomExpander.ExpandChanged(target.Grid, antes, macro, salas, plantillas, target.MapSeed);
-        }
-
+        cambio(target.Macro);
         target.SincronizarAntes();
         EditorUtility.SetDirty(target);
+    }
+
+    // Lo necesario para convertir salas en tiles: los dos TileSets y los tiles que usan las plantillas.
+    private bool TryGetTemplates(out TileSet tiles, out TileSet salas, out RoomExpander.FineTiles plantillas)
+    {
+        tiles = CurrentTileSet();
+        salas = CurrentSalasTileSet();
+        plantillas = null;
+
+        if (tiles == null || salas == null)
+        {
+            SetStatus("Asigna los dos TileSets (Tiles y Salas) en la barra superior.", true);
+            return false;
+        }
+
+        if (!RoomExpander.FineTiles.TryResolve(tiles, out plantillas, out string error))
+        {
+            SetStatus(error, true);
+            return false;
+        }
+
         return true;
     }
 
@@ -719,7 +729,7 @@ public class MetroidvaniaToolWindow : EditorWindow
         return true;
     }
 
-    // "Dibujar salas": coloca el tipo de sala elegido en el bloque y rehace ese bloque y los vecinos conectados.
+    // "Dibujar salas": rehace el bloque dibujado; en las salas vecinas solo abre o cierra el hueco de paso hacia él.
     private void SketchBlock(VisualElement celda)
     {
         if (!TryGetBlock(celda, out Vector2Int block) || target == null)
@@ -740,13 +750,16 @@ public class MetroidvaniaToolWindow : EditorWindow
             return;
         }
 
-        if (CurrentSalasTileSet() == null)
+        if (!TryGetTemplates(out _, out TileSet salas, out var plantillas))
         {
-            SetStatus("Asigna un TileSet de salas en la barra superior.", true);
             return;
         }
 
-        ApplyMacroChange("Dibujar sala", m => m.SetTiles(block.x, block.y, sketchTile));
+        Undo.RecordObject(target, "Dibujar sala");
+        macro.SetTiles(block.x, block.y, sketchTile);
+        RoomExpander.ApplySketch(target.Grid, macro, block.x, block.y, salas, plantillas, target.MapSeed);
+        target.SincronizarAntes();
+        EditorUtility.SetDirty(target);
         Undo.CollapseUndoOperations(strokeUndoGroup);
         RestyleCells();
     }
@@ -863,7 +876,7 @@ public class MetroidvaniaToolWindow : EditorWindow
         }
 
         int asignadas = 0;
-        ApplyMacroChange("Asignar región", macro =>
+        ApplyRoomData("Asignar región", macro =>
         {
             ForEachSelectedBlock((mx, my) =>
             {
@@ -888,7 +901,7 @@ public class MetroidvaniaToolWindow : EditorWindow
         }
 
         int quitadas = 0;
-        ApplyMacroChange("Quitar de la región", macro =>
+        ApplyRoomData("Quitar de la región", macro =>
         {
             ForEachSelectedBlock((mx, my) =>
             {
@@ -922,7 +935,7 @@ public class MetroidvaniaToolWindow : EditorWindow
 
         string nombre = region.nombre;
         int id = region.id;
-        ApplyMacroChange("Eliminar región", macro => target.RemoveRegion(id));
+        ApplyRoomData("Eliminar región", macro => target.RemoveRegion(id));
         activeRegionId = 0;
 
         RebuildRegionList();
@@ -1228,24 +1241,65 @@ public class MetroidvaniaToolWindow : EditorWindow
         }
     }
 
-    // Valores crudos de las heuristicas de la alternativa elegida (el puntaje solo compara entre alternativas).
+    // Compara las heurísticas del mapa actual ("Antes") con las de la alternativa elegida ("Después").
     private void UpdateProposalDetail()
     {
+        var tabla = rootVisualElement.Q<VisualElement>("comparison-table");
         var detalle = rootVisualElement.Q<Label>("alternative-detail");
+        tabla.Clear();
 
-        if (selectedProposal == null)
+        var tiles = CurrentTileSet();
+
+        if (selectedProposal == null || target == null || tiles == null)
         {
             detalle.text = "";
             return;
         }
 
-        var puntaje = selectedProposal.score;
-        detalle.text = $"Conectividad {puntaje.connectivity:0.000}\nCobertura {puntaje.coverage:0.000}\nLimpieza {puntaje.cleanliness:0.000}\nSemilla {selectedProposal.seed}";
+        var antes = MapEvaluator.Evaluate(target.Grid, tiles);
+        var despues = selectedProposal.score;
+
+        AddComparisonRow(tabla, "", "Antes", "Después", "Cambio", "comparison-row--header");
+        AddMetricRow(tabla, "Conectividad", antes.connectivity, despues.connectivity);
+        AddMetricRow(tabla, "Cobertura", antes.coverage, despues.coverage);
+        AddMetricRow(tabla, "Limpieza", antes.cleanliness, despues.cleanliness);
+
+        detalle.text = $"Antes: tu mapa actual. Después: la alternativa elegida. Semilla {selectedProposal.seed}.";
 
         if (pending.alternatives.Count > 1)
         {
-            detalle.text += "\nEl puntaje compara solo entre estas alternativas.";
+            detalle.text += " El puntaje de la lista compara solo las alternativas entre sí.";
         }
+    }
+
+    private static void AddMetricRow(VisualElement tabla, string nombre, float antes, float despues)
+    {
+        float cambio = despues - antes;
+        bool igual = Mathf.Abs(cambio) < 0.0005f;
+        string texto = igual ? "=" : (cambio > 0 ? "+" : "") + cambio.ToString("0.000");
+        string clase = igual ? null : cambio > 0 ? "comparison-row--better" : "comparison-row--worse";
+
+        AddComparisonRow(tabla, nombre, antes.ToString("0.000"), despues.ToString("0.000"), texto, clase);
+    }
+
+    private static void AddComparisonRow(VisualElement tabla, string nombre, string antes, string despues, string cambio, string clase)
+    {
+        var fila = new VisualElement();
+        fila.AddToClassList("comparison-row");
+
+        if (clase != null)
+        {
+            fila.AddToClassList(clase);
+        }
+
+        foreach (var (texto, columna) in new[] { (nombre, "comparison-name"), (antes, "comparison-value"), (despues, "comparison-value"), (cambio, "comparison-change") })
+        {
+            var celda = new Label(texto);
+            celda.AddToClassList(columna);
+            fila.Add(celda);
+        }
+
+        tabla.Add(fila);
     }
 
     private void SelectAlternative(Proposal alternativa)
@@ -1256,7 +1310,7 @@ public class MetroidvaniaToolWindow : EditorWindow
         RefreshGrid();
     }
 
-    // Copia al mapa real SOLO las salas que la propuesta cambia, rehace sus bloques y descarta la propuesta.
+    // Aplica la alternativa elegida: reescribe SOLO las salas que la propuesta podía cambiar; el resto del mapa no se toca.
     private void AcceptProposal()
     {
         if (pending == null || selectedProposal == null || target == null)
@@ -1264,31 +1318,43 @@ public class MetroidvaniaToolWindow : EditorWindow
             return;
         }
 
+        if (!TryGetTemplates(out TileSet tiles, out TileSet salas, out var plantillas))
+        {
+            return;
+        }
+
         var origen = selectedProposal.macro;
-        var elegida = selectedProposal;
-        int aplicadas = 0;
         var mascara = pendingMask;
+        var antes = MapEvaluator.Evaluate(target.Grid, tiles);
+        int aplicadas = 0;
 
         ClearProposal();
 
-        ApplyMacroChange("Aceptar propuesta", macro =>
+        Undo.RecordObject(target, "Aceptar propuesta");
+        var macro = target.Macro;
+        var salasPrevias = macro.Clone();
+
+        for (int x = 0; x < macro.Width; x++)
         {
-            for (int x = 0; x < macro.Width; x++)
+            for (int y = 0; y < macro.Height; y++)
             {
-                for (int y = 0; y < macro.Height; y++)
+                if (mascara[x, y])
                 {
-                    if (mascara[x, y])
-                    {
-                        macro.SetTiles(x, y, origen.GetTiles(x, y));
-                        aplicadas++;
-                    }
+                    macro.SetTiles(x, y, origen.GetTiles(x, y));
+                    aplicadas++;
                 }
             }
-        });
+        }
 
+        RoomExpander.RewriteBlocks(target.Grid, salasPrevias, macro, mascara, salas, plantillas, target.MapSeed);
+        target.SincronizarAntes();
+        EditorUtility.SetDirty(target);
+
+        var despues = MapEvaluator.Evaluate(target.Grid, tiles);
         RebuildRegionList();
         RefreshGrid();
-        SetStatus($"Propuesta aceptada: {aplicadas} salas aplicadas al mapa (Ctrl+Z lo deshace).");
+        SetStatus($"Propuesta aceptada ({aplicadas} salas). Conectividad {antes.connectivity:0.00} → {despues.connectivity:0.00}, " +
+                  $"cobertura {antes.coverage:0.00} → {despues.coverage:0.00}, limpieza {antes.cleanliness:0.00} → {despues.cleanliness:0.00}. Ctrl+Z lo deshace.");
     }
 
     private void RejectProposal()

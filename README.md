@@ -27,7 +27,7 @@ Noriyuki Kato, Matías Ortega
 
 ## Representación del mapa
 
-WFC y Markov utilizan la misma grilla de salas. Cada celda indica el tipo de sala, la región a la que pertenece y si está protegida. Cada sala se expande a un bloque de **9 × 7 tiles**. Las dos salas deben tener salida hacia el borde que comparten para que la plantilla abra un paso. Esta estructura permite cambiar la distribución de salas y retocar su detalle por separado. [Expansión de salas](Assets/Scripts/Generation/RoomExpander.cs)
+WFC y Markov utilizan la misma grilla de salas. Cada celda indica el tipo de sala, la región a la que pertenece y si está protegida. Cada sala se expande a un bloque de **9 × 7 tiles**. Las dos salas deben tener salida hacia el borde que comparten para que la plantilla abra un paso. Hacia una sala todavía sin generar la salida queda abierta, para poder unirse después. Al regenerar una región solo se reescriben sus salas no protegidas: el resto del mapa, incluidos los retoques manuales, no cambia, y las salas nuevas se adaptan a las salidas que ya tienen sus vecinas. Esta estructura permite cambiar la distribución de salas y retocar su detalle por separado. [Expansión de salas](Assets/Scripts/Generation/RoomExpander.cs)
 
 | ID de sala | Tipo | Salidas |
 | --- | --- | --- |
@@ -71,6 +71,6 @@ Las propuestas se evalúan sobre el mapa expandido a tiles. La conectividad y la
 | Cobertura | Media geométrica de las fracciones de filas y columnas que ocupa ese componente. | Favorece que la zona principal se extienda en ambos ejes del mapa. |
 | Limpieza | Uno menos la proporción de tiles pintados que carecen de un vecino del mismo tipo. | Reduce los tiles aislados y favorece formas continuas. |
 
-El asistente normaliza cada criterio entre las alternativas de la misma solicitud y calcula un promedio ponderado de 0 a 100. Los pesos iniciales son **0,4** en conectividad, **0,4** en cobertura y **0,2** en limpieza. La propuesta con mayor puntaje queda recomendada. Cambiar los pesos reordena las propuestas existentes. Para comparar mapas de solicitudes distintas, usa los valores de cada criterio. [MapEvaluator.cs](Assets/Scripts/Evaluation/MapEvaluator.cs) · [ProposalService.cs](Assets/Scripts/Generation/ProposalService.cs)
+Antes de decidir, el panel muestra las tres métricas del mapa actual (**Antes**) junto a las de la propuesta elegida (**Después**) y su diferencia. El asistente normaliza cada criterio entre las alternativas de la misma solicitud y calcula un promedio ponderado de 0 a 100. Los pesos iniciales son **0,4** en conectividad, **0,4** en cobertura y **0,2** en limpieza. La propuesta con mayor puntaje queda recomendada. Cambiar los pesos reordena las propuestas existentes. Para comparar mapas de solicitudes distintas, usa los valores de cada criterio. [MapEvaluator.cs](Assets/Scripts/Evaluation/MapEvaluator.cs) · [ProposalService.cs](Assets/Scripts/Generation/ProposalService.cs)
 
 

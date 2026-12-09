@@ -401,3 +401,58 @@
     border-width: 3px;
     border-color: var(--accent);
 }
+
+/* Tabla de heuristicas: mapa actual (Antes) frente a la alternativa elegida (Despues) */
+.comparison-table {
+    margin: 4px 0 6px 0;
+}
+
+.comparison-row {
+    flex-direction: row;
+}
+
+/* Todas las filas usan los mismos anchos, para que las columnas queden alineadas dentro del panel angosto */
+.comparison-row Label {
+    margin: 0;
+    padding: 1px 0;
+    color: var(--text);
+    font-size: 11px;
+}
+
+.comparison-row--header Label {
+    color: var(--text-dim);
+    -unity-font-style: bold;
+}
+
+.comparison-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.comparison-value {
+    width: 50px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+
+.comparison-change {
+    width: 48px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+
+.comparison-row--better .comparison-change {
+    color: var(--success);
+}
+
+.comparison-row--worse .comparison-change {
+    color: var(--danger);
+}
+
+/* El panel es angosto: un texto largo en un boton pasa a la linea siguiente en vez de salirse */
+.tool-button, .generate-button, .accept-button, .reject-button, .alternative-button, .region-row, .palette-button {
+    white-space: normal;
+}

@@ -21,6 +21,9 @@ using Laboratorios.Lab10.WaveFunctionCollapse;
  *
  * Cada tipo tiene SALIDAS (N, E, S, O). Dos salas vecinas quedan CONECTADAS solo si ambas
  * tienen salida hacia la otra. Un pasillo que da a un macizo termina cerrado con roca.
+ * Hacia una sala todavia sin planear la salida queda abierta, para poder unirse despues.
+ *
+ * AL CAMBIAR PARTE DEL MAPA solo se reescriben las salas autorizadas; las demas no se tocan.
  *
  * TILES que usan las plantillas (se buscan por id en el TileSet de tiles):
  *   R roca (paredes)   V caverna (interior)   D puerta   P plataforma   A agua
@@ -154,30 +157,9 @@ public static class RoomExpander
         return side == East || side == North;
     }
 
-    // Resume lo que define el aspecto de un bloque (tipo, salidas y puertas); si no cambia, no hace falta rehacerlo.
-    public static int Signature(MapGrid macro, TileSet macroTiles, int mx, int my)
-    {
-        int signature = (macro.GetTiles(mx, my) + 2) << 12;
-
-        for (int side = 0; side < 4; side++)
-        {
-            if (IsConnected(macro, macroTiles, mx, my, side))
-            {
-                signature |= 1 << side;
-
-                if (OwnsDoor(side) && NeedsDoor(macro, macroTiles, mx, my, side))
-                {
-                    signature |= 1 << (4 + side);
-                }
-            }
-        }
-
-        return signature;
-    }
-
     // ---------- Expansion ----------
 
-    // Rehace todos los bloques de la grilla de tiles.
+    // Genera todos los bloques desde cero a partir de las salas.
     public static void ExpandAll(MapGrid fine, MapGrid macro, TileSet macroTiles, FineTiles tiles, int mapSeed)
     {
         for (int mx = 0; mx < macro.Width; mx++)
@@ -189,34 +171,94 @@ public static class RoomExpander
         }
     }
 
-    // Rehace solo los bloques cuyo aspecto cambio entre "antes" y "despues". Los bloques protegidos no se tocan.
-    public static int ExpandChanged(MapGrid fine, MapGrid before, MapGrid after, TileSet macroTiles, FineTiles tiles, int mapSeed)
+    /*
+     * Rehace SOLO los bloques marcados en "rewrite": las salas que el diseñador autorizo a cambiar.
+     * Ningun otro bloque se toca, ni sus paredes, ni sus puertas, ni los retoques hechos a mano.
+     * Por eso, en el borde con una sala que no se rehace, es el bloque nuevo el que se adapta a como
+     * esta la vecina (ver las aberturas en ExpandBlock).
+     */
+    public static void RewriteBlocks(MapGrid fine, MapGrid before, MapGrid after, bool[,] rewrite,
+        TileSet macroTiles, FineTiles tiles, int mapSeed)
     {
-        int rehechos = 0;
-
         for (int mx = 0; mx < after.Width; mx++)
         {
             for (int my = 0; my < after.Height; my++)
             {
-                if (after.IsBlocked(mx, my))
+                if (!rewrite[mx, my] || after.IsBlocked(mx, my))
                 {
                     continue;
                 }
 
-                if (Signature(before, macroTiles, mx, my) == Signature(after, macroTiles, mx, my))
-                {
-                    continue;
-                }
+                // En una sala que estaba sin planear, lo que haya pintado lo hizo el diseñador: se conserva.
+                var pintado = before.GetTiles(mx, my) < 0 ? PaintedCells(fine, mx, my) : null;
 
-                ExpandBlock(fine, after, macroTiles, tiles, mx, my, mapSeed);
-                rehechos++;
+                ExpandBlock(fine, after, macroTiles, tiles, mx, my, mapSeed, rewrite);
+
+                if (pintado != null)
+                {
+                    foreach (var (x, y, tile) in pintado)
+                    {
+                        fine.SetTiles(x, y, tile);
+                    }
+                }
+            }
+        }
+    }
+
+    /*
+     * El diseñador dibuja o borra UNA sala a mano: se rehace ese bloque y, en las vecinas, solo se abre
+     * o se cierra el hueco de paso que da a la sala dibujada. El resto de las vecinas no cambia.
+     * Las vecinas protegidas no se tocan en absoluto.
+     */
+    public static void ApplySketch(MapGrid fine, MapGrid macro, int mx, int my, TileSet macroTiles, FineTiles tiles, int mapSeed)
+    {
+        // Vecinas con sala y sin proteger: pueden ajustar su hueco, asi que se conectan por el tipo de sala.
+        var ajustables = new bool[macro.Width, macro.Height];
+        ajustables[mx, my] = true;
+
+        for (int side = 0; side < 4; side++)
+        {
+            if (TryNeighbor(macro, mx, my, side, out int nx, out int ny))
+            {
+                ajustables[nx, ny] = macro.GetTiles(nx, ny) >= 0 && !macro.IsBlocked(nx, ny);
             }
         }
 
-        return rehechos;
+        ExpandBlock(fine, macro, macroTiles, tiles, mx, my, mapSeed, ajustables);
+
+        // Al borrar una sala, las vecinas quedan como estaban.
+        if (macro.GetTiles(mx, my) < 0)
+        {
+            return;
+        }
+
+        for (int side = 0; side < 4; side++)
+        {
+            if (!TryNeighbor(macro, mx, my, side, out int nx, out int ny) || !ajustables[nx, ny])
+            {
+                continue;
+            }
+
+            int vuelta = (side + 2) % 4;
+
+            if (!HasSocket(IdOf(macroTiles, macro.GetTiles(nx, ny)), vuelta))
+            {
+                continue;
+            }
+
+            int hueco = tiles.wall;
+
+            if (IsConnected(macro, macroTiles, nx, ny, vuelta))
+            {
+                hueco = OwnsDoor(vuelta) && NeedsDoor(macro, macroTiles, nx, ny, vuelta) ? tiles.door : tiles.open;
+            }
+
+            FillDoorway(fine, nx, ny, vuelta, hueco);
+        }
     }
 
-    public static void ExpandBlock(MapGrid fine, MapGrid macro, TileSet macroTiles, FineTiles t, int mx, int my, int mapSeed)
+    // rewrite: bloques que se estan rehaciendo (null = todos).
+    public static void ExpandBlock(MapGrid fine, MapGrid macro, TileSet macroTiles, FineTiles t, int mx, int my, int mapSeed, bool[,] rewrite = null)
     {
         int ox = mx * BlockWidth;
         int oy = my * BlockHeight;
@@ -254,24 +296,97 @@ public static class RoomExpander
                 return;   // macizo: todo roca
         }
 
-        // 2. Aberturas hacia los vecinos conectados (con puerta si corresponde).
+        // 2. Aberturas (con puerta si corresponde).
         for (int side = 0; side < 4; side++)
         {
-            if (!IsConnected(macro, macroTiles, mx, my, side))
+            if (!HasSocket(id, side) || !TryNeighbor(macro, mx, my, side, out int nx, out int ny))
             {
                 continue;
             }
 
-            int gap = OwnsDoor(side) && NeedsDoor(macro, macroTiles, mx, my, side) ? t.door : t.open;
+            int vuelta = (side + 2) % 4;
+            bool vecinaSeRehace = rewrite == null || rewrite[nx, ny];
 
-            switch (side)
+            // Con una vecina que tambien se rehace mandan los tipos de sala. Con una que NO se rehace mandan sus
+            // tiles: se abre solo si ella tiene hueco (o todavia es lienzo vacio, para poder unirse despues).
+            bool hayPaso = vecinaSeRehace
+                ? IsConnected(macro, macroTiles, mx, my, side)
+                : DoorwayHas(fine, nx, ny, vuelta, c => c != t.wall);
+
+            if (!hayPaso)
             {
-                case West:  Fill(fine, ox, oy, 0, 0, 1, 3, gap); break;
-                case East:  Fill(fine, ox, oy, BlockWidth - 1, BlockWidth - 1, 1, 3, gap); break;
-                case South: Fill(fine, ox, oy, 3, 5, 0, 0, gap); break;
-                case North: Fill(fine, ox, oy, 3, 5, BlockHeight - 1, BlockHeight - 1, gap); break;
+                continue;
+            }
+
+            // Una sola puerta por paso: si la vecina que no se rehace ya la tiene, aqui no se pone otra.
+            bool conPuerta = NeedsDoor(macro, macroTiles, mx, my, side)
+                && (vecinaSeRehace ? OwnsDoor(side) : !DoorwayHas(fine, nx, ny, vuelta, c => c == t.door));
+
+            FillDoorway(fine, mx, my, side, conPuerta ? t.door : t.open);
+        }
+    }
+
+    // ---------- Huecos de paso entre bloques ----------
+
+    private static bool TryNeighbor(MapGrid macro, int mx, int my, int side, out int nx, out int ny)
+    {
+        nx = mx + TileSet.Offsets[side].x;
+        ny = my + TileSet.Offsets[side].y;
+        return nx >= 0 && nx < macro.Width && ny >= 0 && ny < macro.Height;
+    }
+
+    // Las 3 celdas del borde de un bloque por donde se pasa hacia ese lado (coordenadas locales).
+    private static void Doorway(int side, out int x0, out int x1, out int y0, out int y1)
+    {
+        switch (side)
+        {
+            case West: x0 = x1 = 0; y0 = 1; y1 = 3; break;
+            case East: x0 = x1 = BlockWidth - 1; y0 = 1; y1 = 3; break;
+            case South: x0 = 3; x1 = 5; y0 = y1 = 0; break;
+            default: x0 = 3; x1 = 5; y0 = y1 = BlockHeight - 1; break;
+        }
+    }
+
+    private static bool DoorwayHas(MapGrid fine, int mx, int my, int side, System.Predicate<int> condicion)
+    {
+        Doorway(side, out int x0, out int x1, out int y0, out int y1);
+
+        for (int x = x0; x <= x1; x++)
+        {
+            for (int y = y0; y <= y1; y++)
+            {
+                if (condicion(fine.GetTiles(mx * BlockWidth + x, my * BlockHeight + y)))
+                {
+                    return true;
+                }
             }
         }
+
+        return false;
+    }
+
+    private static void FillDoorway(MapGrid fine, int mx, int my, int side, int tile)
+    {
+        Doorway(side, out int x0, out int x1, out int y0, out int y1);
+        Fill(fine, mx * BlockWidth, my * BlockHeight, x0, x1, y0, y1, tile);
+    }
+
+    private static List<(int x, int y, int tile)> PaintedCells(MapGrid fine, int mx, int my)
+    {
+        var celdas = new List<(int, int, int)>();
+
+        for (int x = mx * BlockWidth; x < (mx + 1) * BlockWidth; x++)
+        {
+            for (int y = my * BlockHeight; y < (my + 1) * BlockHeight; y++)
+            {
+                if (fine.GetTiles(x, y) != MapGrid.Vacio)
+                {
+                    celdas.Add((x, y, fine.GetTiles(x, y)));
+                }
+            }
+        }
+
+        return celdas;
     }
 
     // Variantes de sala (siempre iguales para el mismo bloque y la misma semilla del mapa).

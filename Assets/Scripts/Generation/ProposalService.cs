@@ -161,7 +161,7 @@ public static class ProposalService
             }
 
             var fineFinal = request.fine.Clone();
-            RoomExpander.ExpandChanged(fineFinal, request.macro, macroFinal, request.macroTiles, plantillas, request.mapSeed);
+            RoomExpander.RewriteBlocks(fineFinal, request.macro, macroFinal, request.applyMask, request.macroTiles, plantillas, request.mapSeed);
 
             set.alternatives.Add(new Proposal
             {
